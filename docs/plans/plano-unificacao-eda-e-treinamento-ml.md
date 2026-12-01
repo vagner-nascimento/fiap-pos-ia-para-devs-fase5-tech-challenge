@@ -6,6 +6,8 @@ Definir um fluxo reproduzível para auditar os CSVs disponíveis, construir um d
 
 Este documento é um plano; não cria scripts, dependências ou artefatos de modelo. O alvo funcional descrito no PRD é a classificação de risco materno em baixo, médio e alto risco. O modelo deve ser tratado como apoio à decisão, sem alegação de validade clínica.
 
+O benchmark inicial aprovado usa somente o dataset da UCI. Os demais CSVs permanecem no profiling até que suas definições de classes, variáveis e unidades sejam verificadas; não serão concatenados automaticamente.
+
 ## Situação observada nos arquivos atuais
 
 Os CSVs estão em `backend/datasets/ml/raw/` e têm esquemas e distribuições diferentes. Um primeiro inventário local encontrou:
@@ -29,10 +31,9 @@ backend/
 ├── scripts/
 │   └── ml/
 │       ├── 00_profile_sources.py
-│       ├── 01_build_unified_dataset.py
+│       ├── 01_build_uci_benchmark.py
 │       ├── 02_generate_eda.py
-│       ├── 03_train_compare_models.py
-│       └── 04_evaluate_and_package_model.py
+│       └── 03_train_compare_models.py
 ├── datasets/
 │   └── ml/
 │       ├── raw/                         # fontes originais, sem sobrescrita
@@ -129,7 +130,7 @@ Começar sem reamostragem. Se a EDA demonstrar desbalanceamento relevante, testa
 
 ### 6. Avaliar desempenho, desbalanceamento e vieses
 
-Implementar `04_evaluate_and_package_model.py` para avaliar ambos os modelos no mesmo teste final e produzir:
+Implementar a etapa de avaliação em `03_train_compare_models.py` para avaliar ambos os modelos no mesmo teste final e produzir:
 
 - matriz de confusão com contagens e proporções;
 - relatório de classificação com precision, recall e F1 por classe, macro-F1, weighted-F1, balanced accuracy e acurácia (accuracy) como métrica secundária;

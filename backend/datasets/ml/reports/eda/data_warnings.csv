@@ -1,0 +1,9 @@
+source_file,type,column,message
+Dataset related  to maternal health pregnancy.csv,possible_target_leakage,RiskLevelencoded,Review whether this field encodes the target; exclude it from predictors unless proven otherwise.
+Dataset related  to maternal health pregnancy.csv,class_count_differs_from_three,Risk Level,Found 2 observed target classes; do not infer missing classes.
+Maternal Health Risk Assessment Dataset.csv,missing_target,Risk Level,18 rows have no target label.
+Maternal Health Risk Assessment Dataset.csv,class_count_differs_from_three,Risk Level,Found 2 observed target classes; do not infer missing classes.
+Maternal Health Risk Assessment Dataset.csv,exact_duplicate_rows,,Found 18 exact duplicate rows; investigate before splitting data.
+Maternal Health Risk Data Set.csv,exact_duplicate_rows,,Found 562 exact duplicate rows; investigate before splitting data.
+Mathernal_Risk.csv,possible_identifier,Patient ID,Review this field; identifiers and names must not be model features.
+Mathernal_Risk.csv,possible_identifier,Name,Review this field; identifiers and names must not be model features.

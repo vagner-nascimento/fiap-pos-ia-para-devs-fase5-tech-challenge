@@ -1,0 +1,879 @@
+{
+  "source_directory": "raw",
+  "dataset_count": 5,
+  "profiles": [
+    {
+      "source_file": "CIDRS Maternal Health Risk Dataset A Three-Tier.csv",
+      "row_count": 802,
+      "column_count": 9,
+      "target_column": "RiskLevel",
+      "target_derived_columns": [],
+      "exact_duplicate_rows": 0,
+      "class_distribution": [
+        {
+          "label": "Mid Risk",
+          "count": 503,
+          "fraction": 0.6271820448877805
+        },
+        {
+          "label": "High Risk",
+          "count": 175,
+          "fraction": 0.21820448877805487
+        },
+        {
+          "label": "Low Risk",
+          "count": 124,
+          "fraction": 0.1546134663341646
+        }
+      ],
+      "columns": [
+        {
+          "name": "Age",
+          "normalized_name": "age",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 30,
+          "numeric_summary": {
+            "min": 18.0,
+            "p01": 18.0,
+            "median": 25.0,
+            "p99": 40.99000000000001,
+            "max": 81.0
+          }
+        },
+        {
+          "name": "Weight",
+          "normalized_name": "weight",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 307,
+          "numeric_summary": {
+            "min": 15.0,
+            "p01": 45.0,
+            "median": 64.9,
+            "p99": 86.795,
+            "max": 98.0
+          }
+        },
+        {
+          "name": "GestationalWeeks",
+          "normalized_name": "gestationalweeks",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 46,
+          "numeric_summary": {
+            "min": 0.2,
+            "p01": 2.0,
+            "median": 20.0,
+            "p99": 40.0,
+            "max": 120.0
+          }
+        },
+        {
+          "name": "SystolicBP",
+          "normalized_name": "systolicbp",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 59,
+          "numeric_summary": {
+            "min": 30.0,
+            "p01": 90.0,
+            "median": 115.0,
+            "p99": 144.99,
+            "max": 146.0
+          }
+        },
+        {
+          "name": "DiastolicBP",
+          "normalized_name": "diastolicbp",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 49,
+          "numeric_summary": {
+            "min": 4.7,
+            "p01": 50.099999999999994,
+            "median": 75.0,
+            "p99": 99.95000000000005,
+            "max": 165.0
+          }
+        },
+        {
+          "name": "BloodSugar",
+          "normalized_name": "bloodsugar",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 57,
+          "numeric_summary": {
+            "min": 3.8,
+            "p01": 3.8,
+            "median": 5.6,
+            "p99": 9.399000000000001,
+            "max": 98.7
+          }
+        },
+        {
+          "name": "BodyTemp",
+          "normalized_name": "bodytemp",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 35,
+          "numeric_summary": {
+            "min": 30.0,
+            "p01": 97.0,
+            "median": 98.3,
+            "p99": 99.399,
+            "max": 122.0
+          }
+        },
+        {
+          "name": "HeartRate",
+          "normalized_name": "heartrate",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 74,
+          "numeric_summary": {
+            "min": 65.0,
+            "p01": 65.0,
+            "median": 83.0,
+            "p99": 146.0,
+            "max": 180.0
+          }
+        },
+        {
+          "name": "RiskLevel",
+          "normalized_name": "risklevel",
+          "dtype": "str",
+          "missing_count": 0,
+          "unique_count": 3,
+          "numeric_summary": null
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "source_file": "Dataset related  to maternal health pregnancy.csv",
+      "row_count": 1165,
+      "column_count": 13,
+      "target_column": "Risk Level",
+      "target_derived_columns": [
+        "RiskLevelencoded"
+      ],
+      "exact_duplicate_rows": 0,
+      "class_distribution": [
+        {
+          "label": "Low",
+          "count": 694,
+          "fraction": 0.5957081545064378
+        },
+        {
+          "label": "High",
+          "count": 471,
+          "fraction": 0.40429184549356223
+        }
+      ],
+      "columns": [
+        {
+          "name": "Age",
+          "normalized_name": "age",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 148,
+          "numeric_summary": {
+            "min": 17.999999999999996,
+            "p01": 18.0,
+            "median": 26.0,
+            "p99": 50.0,
+            "max": 50.0
+          }
+        },
+        {
+          "name": "Systolic BP",
+          "normalized_name": "systolicbp",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 26,
+          "numeric_summary": {
+            "min": 70.0,
+            "p01": 76.0,
+            "median": 120.0,
+            "p99": 160.0,
+            "max": 200.0
+          }
+        },
+        {
+          "name": "Diastolic",
+          "normalized_name": "diastolic",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 21,
+          "numeric_summary": {
+            "min": 40.0,
+            "p01": 49.64,
+            "median": 80.0,
+            "p99": 110.0,
+            "max": 140.0
+          }
+        },
+        {
+          "name": "BS",
+          "normalized_name": "bs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 85,
+          "numeric_summary": {
+            "min": 3.0,
+            "p01": 3.3,
+            "median": 6.9,
+            "p99": 18.0,
+            "max": 19.0
+          }
+        },
+        {
+          "name": "Body Temp",
+          "normalized_name": "bodytemp",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 7,
+          "numeric_summary": {
+            "min": 36.111111111111114,
+            "p01": 36.46666666666667,
+            "median": 36.666666666666664,
+            "p99": 38.888888888888886,
+            "max": 39.44444444444444
+          }
+        },
+        {
+          "name": "BMI",
+          "normalized_name": "bmi",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 157,
+          "numeric_summary": {
+            "min": 15.0,
+            "p01": 17.0,
+            "median": 23.0,
+            "p99": 34.0,
+            "max": 37.0
+          }
+        },
+        {
+          "name": "Previous Complications",
+          "normalized_name": "previouscomplications",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Preexisting Diabetes",
+          "normalized_name": "preexistingdiabetes",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Gestational Diabetes",
+          "normalized_name": "gestationaldiabetes",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Mental Health",
+          "normalized_name": "mentalhealth",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Heart Rate",
+          "normalized_name": "heartrate",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 30,
+          "numeric_summary": {
+            "min": 58.0,
+            "p01": 60.0,
+            "median": 76.0,
+            "p99": 90.0,
+            "max": 92.0
+          }
+        },
+        {
+          "name": "Risk Level",
+          "normalized_name": "risklevel",
+          "dtype": "str",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": null
+        },
+        {
+          "name": "RiskLevelencoded",
+          "normalized_name": "risklevelencoded",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        }
+      ],
+      "warnings": [
+        {
+          "type": "possible_target_leakage",
+          "column": "RiskLevelencoded",
+          "message": "Review whether this field encodes the target; exclude it from predictors unless proven otherwise."
+        },
+        {
+          "type": "class_count_differs_from_three",
+          "column": "Risk Level",
+          "message": "Found 2 observed target classes; do not infer missing classes."
+        }
+      ]
+    },
+    {
+      "source_file": "Maternal Health Risk Assessment Dataset.csv",
+      "row_count": 1205,
+      "column_count": 12,
+      "target_column": "Risk Level",
+      "target_derived_columns": [],
+      "exact_duplicate_rows": 18,
+      "class_distribution": [
+        {
+          "label": "Low",
+          "count": 713,
+          "fraction": 0.591701244813278
+        },
+        {
+          "label": "High",
+          "count": 474,
+          "fraction": 0.3933609958506224
+        },
+        {
+          "label": "<missing>",
+          "count": 18,
+          "fraction": 0.014937759336099586
+        }
+      ],
+      "columns": [
+        {
+          "name": "Age",
+          "normalized_name": "age",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 43,
+          "numeric_summary": {
+            "min": 10.0,
+            "p01": 13.0,
+            "median": 25.0,
+            "p99": 60.0,
+            "max": 325.0
+          }
+        },
+        {
+          "name": "Systolic BP",
+          "normalized_name": "systolicbp",
+          "dtype": "float64",
+          "missing_count": 5,
+          "unique_count": 24,
+          "numeric_summary": {
+            "min": 70.0,
+            "p01": 76.0,
+            "median": 120.0,
+            "p99": 160.0,
+            "max": 200.0
+          }
+        },
+        {
+          "name": "Diastolic",
+          "normalized_name": "diastolic",
+          "dtype": "float64",
+          "missing_count": 4,
+          "unique_count": 21,
+          "numeric_summary": {
+            "min": 40.0,
+            "p01": 50.0,
+            "median": 80.0,
+            "p99": 110.0,
+            "max": 140.0
+          }
+        },
+        {
+          "name": "BS",
+          "normalized_name": "bs",
+          "dtype": "float64",
+          "missing_count": 2,
+          "unique_count": 84,
+          "numeric_summary": {
+            "min": 3.0,
+            "p01": 3.3,
+            "median": 6.9,
+            "p99": 18.0,
+            "max": 19.0
+          }
+        },
+        {
+          "name": "Body Temp",
+          "normalized_name": "bodytemp",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 7,
+          "numeric_summary": {
+            "min": 97.0,
+            "p01": 98.0,
+            "median": 98.0,
+            "p99": 102.0,
+            "max": 103.0
+          }
+        },
+        {
+          "name": "BMI",
+          "normalized_name": "bmi",
+          "dtype": "float64",
+          "missing_count": 18,
+          "unique_count": 157,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 16.986,
+            "median": 23.0,
+            "p99": 34.0,
+            "max": 37.0
+          }
+        },
+        {
+          "name": "Previous Complications",
+          "normalized_name": "previouscomplications",
+          "dtype": "float64",
+          "missing_count": 2,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Preexisting Diabetes",
+          "normalized_name": "preexistingdiabetes",
+          "dtype": "float64",
+          "missing_count": 2,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Gestational Diabetes",
+          "normalized_name": "gestationaldiabetes",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Mental Health",
+          "normalized_name": "mentalhealth",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 2,
+          "numeric_summary": {
+            "min": 0.0,
+            "p01": 0.0,
+            "median": 0.0,
+            "p99": 1.0,
+            "max": 1.0
+          }
+        },
+        {
+          "name": "Heart Rate",
+          "normalized_name": "heartrate",
+          "dtype": "float64",
+          "missing_count": 2,
+          "unique_count": 31,
+          "numeric_summary": {
+            "min": 58.0,
+            "p01": 60.0,
+            "median": 76.0,
+            "p99": 90.0,
+            "max": 92.0
+          }
+        },
+        {
+          "name": "Risk Level",
+          "normalized_name": "risklevel",
+          "dtype": "str",
+          "missing_count": 18,
+          "unique_count": 2,
+          "numeric_summary": null
+        }
+      ],
+      "warnings": [
+        {
+          "type": "missing_target",
+          "column": "Risk Level",
+          "message": "18 rows have no target label."
+        },
+        {
+          "type": "class_count_differs_from_three",
+          "column": "Risk Level",
+          "message": "Found 2 observed target classes; do not infer missing classes."
+        },
+        {
+          "type": "exact_duplicate_rows",
+          "column": null,
+          "message": "Found 18 exact duplicate rows; investigate before splitting data."
+        }
+      ]
+    },
+    {
+      "source_file": "Maternal Health Risk Data Set.csv",
+      "row_count": 1014,
+      "column_count": 7,
+      "target_column": "RiskLevel",
+      "target_derived_columns": [],
+      "exact_duplicate_rows": 562,
+      "class_distribution": [
+        {
+          "label": "low risk",
+          "count": 406,
+          "fraction": 0.40039447731755423
+        },
+        {
+          "label": "mid risk",
+          "count": 336,
+          "fraction": 0.33136094674556216
+        },
+        {
+          "label": "high risk",
+          "count": 272,
+          "fraction": 0.2682445759368836
+        }
+      ],
+      "columns": [
+        {
+          "name": "Age",
+          "normalized_name": "age",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 50,
+          "numeric_summary": {
+            "min": 10.0,
+            "p01": 12.0,
+            "median": 26.0,
+            "p99": 60.0,
+            "max": 70.0
+          }
+        },
+        {
+          "name": "SystolicBP",
+          "normalized_name": "systolicbp",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 19,
+          "numeric_summary": {
+            "min": 70.0,
+            "p01": 75.0,
+            "median": 120.0,
+            "p99": 140.0,
+            "max": 160.0
+          }
+        },
+        {
+          "name": "DiastolicBP",
+          "normalized_name": "diastolicbp",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 16,
+          "numeric_summary": {
+            "min": 49.0,
+            "p01": 49.0,
+            "median": 80.0,
+            "p99": 100.0,
+            "max": 100.0
+          }
+        },
+        {
+          "name": "BS",
+          "normalized_name": "bs",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 29,
+          "numeric_summary": {
+            "min": 6.0,
+            "p01": 6.0,
+            "median": 7.5,
+            "p99": 19.0,
+            "max": 19.0
+          }
+        },
+        {
+          "name": "BodyTemp",
+          "normalized_name": "bodytemp",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 8,
+          "numeric_summary": {
+            "min": 98.0,
+            "p01": 98.0,
+            "median": 98.0,
+            "p99": 103.0,
+            "max": 103.0
+          }
+        },
+        {
+          "name": "HeartRate",
+          "normalized_name": "heartrate",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 16,
+          "numeric_summary": {
+            "min": 7.0,
+            "p01": 60.0,
+            "median": 76.0,
+            "p99": 90.0,
+            "max": 90.0
+          }
+        },
+        {
+          "name": "RiskLevel",
+          "normalized_name": "risklevel",
+          "dtype": "str",
+          "missing_count": 0,
+          "unique_count": 3,
+          "numeric_summary": null
+        }
+      ],
+      "warnings": [
+        {
+          "type": "exact_duplicate_rows",
+          "column": null,
+          "message": "Found 562 exact duplicate rows; investigate before splitting data."
+        }
+      ]
+    },
+    {
+      "source_file": "Mathernal_Risk.csv",
+      "row_count": 6103,
+      "column_count": 11,
+      "target_column": "Status",
+      "target_derived_columns": [],
+      "exact_duplicate_rows": 0,
+      "class_distribution": [
+        {
+          "label": "high risk",
+          "count": 2059,
+          "fraction": 0.3373750614451909
+        },
+        {
+          "label": "mid risk",
+          "count": 2043,
+          "fraction": 0.33475339996722925
+        },
+        {
+          "label": "low risk",
+          "count": 2001,
+          "fraction": 0.3278715385875799
+        }
+      ],
+      "columns": [
+        {
+          "name": "Patient ID",
+          "normalized_name": "patientid",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 6103,
+          "numeric_summary": {
+            "min": 101.0,
+            "p01": 162.02,
+            "median": 3152.0,
+            "p99": 6141.98,
+            "max": 6203.0
+          }
+        },
+        {
+          "name": "Name",
+          "normalized_name": "name",
+          "dtype": "str",
+          "missing_count": 0,
+          "unique_count": 5794,
+          "numeric_summary": null
+        },
+        {
+          "name": "Age",
+          "normalized_name": "age",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 35,
+          "numeric_summary": {
+            "min": 15.0,
+            "p01": 17.0,
+            "median": 25.0,
+            "p99": 43.0,
+            "max": 250.0
+          }
+        },
+        {
+          "name": "Body Temperature(F)",
+          "normalized_name": "bodytemperaturef",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 104,
+          "numeric_summary": {
+            "min": 39.6,
+            "p01": 95.0,
+            "median": 98.6,
+            "p99": 103.4,
+            "max": 104.0
+          }
+        },
+        {
+          "name": "Heart rate(bpm)",
+          "normalized_name": "heartratebpm",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 106,
+          "numeric_summary": {
+            "min": 45.0,
+            "p01": 47.0,
+            "median": 80.0,
+            "p99": 145.0,
+            "max": 150.0
+          }
+        },
+        {
+          "name": "Systolic Blood Pressure(mm Hg)",
+          "normalized_name": "systolicbloodpressuremmhg",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 79,
+          "numeric_summary": {
+            "min": 90.0,
+            "p01": 99.0,
+            "median": 128.0,
+            "p99": 165.0,
+            "max": 169.0
+          }
+        },
+        {
+          "name": "Diastolic Blood Pressure(mm Hg)",
+          "normalized_name": "diastolicbloodpressuremmhg",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 65,
+          "numeric_summary": {
+            "min": 9.0,
+            "p01": 65.0,
+            "median": 87.0,
+            "p99": 107.0,
+            "max": 142.0
+          }
+        },
+        {
+          "name": "BMI(kg/m 2)",
+          "normalized_name": "bmikgm2",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 127,
+          "numeric_summary": {
+            "min": 14.9,
+            "p01": 17.5,
+            "median": 21.3,
+            "p99": 26.4,
+            "max": 27.9
+          }
+        },
+        {
+          "name": "Blood Glucose(HbA1c)",
+          "normalized_name": "bloodglucosehba1c",
+          "dtype": "int64",
+          "missing_count": 0,
+          "unique_count": 21,
+          "numeric_summary": {
+            "min": 30.0,
+            "p01": 30.0,
+            "median": 38.0,
+            "p99": 48.0,
+            "max": 50.0
+          }
+        },
+        {
+          "name": "Blood Glucose(Fasting hour-mg/dl)",
+          "normalized_name": "bloodglucosefastinghourmgdl",
+          "dtype": "float64",
+          "missing_count": 0,
+          "unique_count": 49,
+          "numeric_summary": {
+            "min": 3.5,
+            "p01": 3.8,
+            "median": 5.7,
+            "p99": 7.7,
+            "max": 8.9
+          }
+        },
+        {
+          "name": "Status",
+          "normalized_name": "status",
+          "dtype": "str",
+          "missing_count": 0,
+          "unique_count": 3,
+          "numeric_summary": null
+        }
+      ],
+      "warnings": [
+        {
+          "type": "possible_identifier",
+          "column": "Patient ID",
+          "message": "Review this field; identifiers and names must not be model features."
+        },
+        {
+          "type": "possible_identifier",
+          "column": "Name",
+          "message": "Review this field; identifiers and names must not be model features."
+        }
+      ]
+    }
+  ]
+}

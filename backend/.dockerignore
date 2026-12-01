@@ -2,3 +2,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+datasets/ml/raw/
+datasets/ml/processed/
+datasets/ml/reports/
