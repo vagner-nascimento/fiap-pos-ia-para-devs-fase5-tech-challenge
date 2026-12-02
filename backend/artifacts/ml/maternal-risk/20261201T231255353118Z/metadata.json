@@ -1,0 +1,82 @@
+{
+  "run_id": "20261201T231255353118Z",
+  "model_name": "random_forest",
+  "model_path": "model.joblib",
+  "approval_status": "exploratory_not_clinically_validated",
+  "selection_metric": "training CV high-risk recall, then macro-F1",
+  "selected_cv_metrics": {
+    "high_risk_recall_mean": 0.8625,
+    "high_risk_recall_std": 0.07288689868556626,
+    "high_risk_precision_mean": 0.7839285714285714,
+    "high_risk_precision_std": 0.06858424152778132,
+    "macro_f1_mean": 0.6683426903722367,
+    "macro_f1_std": 0.041105302858355904
+  },
+  "held_out_test_metrics": {
+    "accuracy": 0.7922077922077922,
+    "balanced_accuracy": 0.7212543554006969,
+    "macro_f1": 0.7238199082277044,
+    "weighted_f1": 0.7732945805727597,
+    "high_risk_recall": 0.9523809523809523,
+    "high_risk_precision": 0.8695652173913043,
+    "test_size": 77
+  },
+  "class_names": [
+    "high",
+    "low",
+    "medium"
+  ],
+  "class_code_mapping": [
+    {
+      "code": 0,
+      "label": "high"
+    },
+    {
+      "code": 1,
+      "label": "low"
+    },
+    {
+      "code": 2,
+      "label": "medium"
+    }
+  ],
+  "high_risk_class": "high",
+  "feature_columns": [
+    "age_years",
+    "systolic_bp_mmhg",
+    "diastolic_bp_mmhg",
+    "blood_sugar_mg_dl",
+    "body_temp_c",
+    "heart_rate_bpm"
+  ],
+  "feature_units": {
+    "age_years": "years",
+    "systolic_bp_mmhg": "mmHg",
+    "diastolic_bp_mmhg": "mmHg",
+    "blood_sugar_mg_dl": "mg/dL",
+    "body_temp_c": "degrees Celsius",
+    "heart_rate_bpm": "beats per minute"
+  },
+  "training_rows": 381,
+  "held_out_test_rows": 77,
+  "cv_folds": 5,
+  "random_seed": 42,
+  "runtime_versions": {
+    "python": "3.13.12",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "search_iterations_per_model": 30,
+  "best_parameters": {
+    "classifier__n_estimators": 700,
+    "classifier__min_samples_split": 2,
+    "classifier__min_samples_leaf": 4,
+    "classifier__max_features": 0.75,
+    "classifier__max_depth": 6,
+    "classifier__class_weight": null
+  },
+  "training_data_sha256": "55e8431b55b837b4da79ce07f646e0f4290df2a449340ed4a28749736f8457ee",
+  "validation_note": "This artifact is for an exploratory benchmark only and must not be used for clinical decisions or loaded by a production service without review."
+}

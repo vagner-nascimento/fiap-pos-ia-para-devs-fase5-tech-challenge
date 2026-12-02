@@ -1,0 +1,127 @@
+{
+  "random_forest": {
+    "test_metrics": {
+      "accuracy": 0.7922077922077922,
+      "balanced_accuracy": 0.7212543554006969,
+      "macro_f1": 0.7238199082277044,
+      "weighted_f1": 0.7732945805727597,
+      "high_risk_recall": 0.9523809523809523,
+      "high_risk_precision": 0.8695652173913043,
+      "test_size": 77
+    },
+    "classification_report": {
+      "high": {
+        "precision": 0.8695652173913043,
+        "recall": 0.9523809523809523,
+        "f1-score": 0.9090909090909091,
+        "support": 21.0
+      },
+      "low": {
+        "precision": 0.782608695652174,
+        "recall": 0.8780487804878049,
+        "f1-score": 0.8275862068965517,
+        "support": 41.0
+      },
+      "medium": {
+        "precision": 0.625,
+        "recall": 0.3333333333333333,
+        "f1-score": 0.43478260869565216,
+        "support": 15.0
+      },
+      "accuracy": 0.7922077922077922,
+      "macro avg": {
+        "precision": 0.7590579710144928,
+        "recall": 0.7212543554006969,
+        "f1-score": 0.7238199082277044,
+        "support": 77.0
+      },
+      "weighted avg": {
+        "precision": 0.7756211180124224,
+        "recall": 0.7922077922077922,
+        "f1-score": 0.7732945805727597,
+        "support": 77.0
+      }
+    },
+    "cv_metrics": {
+      "high_risk_recall_mean": 0.8625,
+      "high_risk_recall_std": 0.07288689868556626,
+      "high_risk_precision_mean": 0.7839285714285714,
+      "high_risk_precision_std": 0.06858424152778132,
+      "macro_f1_mean": 0.6683426903722367,
+      "macro_f1_std": 0.041105302858355904
+    },
+    "best_parameters": {
+      "classifier__n_estimators": 700,
+      "classifier__min_samples_split": 2,
+      "classifier__min_samples_leaf": 4,
+      "classifier__max_features": 0.75,
+      "classifier__max_depth": 6,
+      "classifier__class_weight": null
+    },
+    "test_support": 77
+  },
+  "xgboost": {
+    "test_metrics": {
+      "accuracy": 0.7792207792207793,
+      "balanced_accuracy": 0.7694928377855207,
+      "macro_f1": 0.7568529661552917,
+      "weighted_f1": 0.7832005908115844,
+      "high_risk_recall": 0.9523809523809523,
+      "high_risk_precision": 0.9090909090909091,
+      "test_size": 77
+    },
+    "classification_report": {
+      "high": {
+        "precision": 0.9090909090909091,
+        "recall": 0.9523809523809523,
+        "f1-score": 0.9302325581395349,
+        "support": 21.0
+      },
+      "low": {
+        "precision": 0.8378378378378378,
+        "recall": 0.7560975609756098,
+        "f1-score": 0.7948717948717948,
+        "support": 41.0
+      },
+      "medium": {
+        "precision": 0.5,
+        "recall": 0.6,
+        "f1-score": 0.5454545454545454,
+        "support": 15.0
+      },
+      "accuracy": 0.7792207792207793,
+      "macro avg": {
+        "precision": 0.7489762489762489,
+        "recall": 0.7694928377855207,
+        "f1-score": 0.7568529661552917,
+        "support": 77.0
+      },
+      "weighted avg": {
+        "precision": 0.7914579278215642,
+        "recall": 0.7792207792207793,
+        "f1-score": 0.7832005908115844,
+        "support": 77.0
+      }
+    },
+    "cv_metrics": {
+      "high_risk_recall_mean": 0.8,
+      "high_risk_recall_std": 0.07288689868556626,
+      "high_risk_precision_mean": 0.8115365336417968,
+      "high_risk_precision_std": 0.0893352396944617,
+      "macro_f1_mean": 0.6798900152505827,
+      "macro_f1_std": 0.046919826940703756
+    },
+    "best_parameters": {
+      "classifier__colsample_bytree": 0.9,
+      "classifier__gamma": 1.0,
+      "classifier__learning_rate": 0.012992976740520353,
+      "classifier__max_depth": 4,
+      "classifier__min_child_weight": 3,
+      "classifier__n_estimators": 800,
+      "classifier__reg_alpha": 1.0,
+      "classifier__reg_lambda": 1.0,
+      "classifier__subsample": 0.7
+    },
+    "test_support": 77
+  }
+}

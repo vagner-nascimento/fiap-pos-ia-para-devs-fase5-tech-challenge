@@ -1,0 +1,35 @@
+{
+  "source_file": "Maternal Health Risk Data Set.csv",
+  "source_sha256": "a1f7025719f84715096e0d1f95ae2e56b57809b9b15449e1836c96a7d976ae9b",
+  "raw_row_count": 1014,
+  "raw_class_distribution": {
+    "high": 272,
+    "low": 406,
+    "medium": 336
+  },
+  "unambiguous_unique_feature_rows": 381,
+  "prepared_class_distribution": {
+    "high": 101,
+    "low": 204,
+    "medium": 76
+  },
+  "quarantined_conflicting_rows": 215,
+  "quarantined_conflicting_feature_groups": 35,
+  "ignored_source_columns": [],
+  "feature_columns": [
+    "age_years",
+    "systolic_bp_mmhg",
+    "diastolic_bp_mmhg",
+    "blood_sugar_mg_dl",
+    "body_temp_c",
+    "heart_rate_bpm"
+  ],
+  "target_column": "risk_level",
+  "unit_conversions": {
+    "blood_sugar_mg_dl": "BS assumed mmol/L; multiply by 18.0182.",
+    "body_temp_c": "BodyTemp assumed Fahrenheit; (value - 32) * 5 / 9."
+  },
+  "duplicate_policy": "Collapse repeated rows with identical predictors and the same label. Quarantine all rows in a predictor group when labels conflict.",
+  "iqr_policy": "Statistical outliers are recorded for review and are not removed automatically.",
+  "training_status": "exploratory benchmark; not clinically validated"
+}

@@ -1,0 +1,6 @@
+source_file,row_count,column_count,target_column,exact_duplicate_rows,warning_count
+CIDRS Maternal Health Risk Dataset A Three-Tier.csv,802,9,RiskLevel,0,0
+Dataset related  to maternal health pregnancy.csv,1165,13,Risk Level,0,2
+Maternal Health Risk Assessment Dataset.csv,1205,12,Risk Level,18,3
+Maternal Health Risk Data Set.csv,1014,7,RiskLevel,562,1
+Mathernal_Risk.csv,6103,11,Status,0,2

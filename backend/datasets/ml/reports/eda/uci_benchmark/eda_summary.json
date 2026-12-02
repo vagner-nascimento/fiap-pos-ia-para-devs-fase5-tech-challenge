@@ -1,0 +1,89 @@
+{
+  "dataset_file": "uci_benchmark.csv",
+  "row_count": 381,
+  "feature_columns": [
+    "age_years",
+    "systolic_bp_mmhg",
+    "diastolic_bp_mmhg",
+    "blood_sugar_mg_dl",
+    "body_temp_c",
+    "heart_rate_bpm"
+  ],
+  "class_distribution": {
+    "low": 204,
+    "medium": 76,
+    "high": 101
+  },
+  "missing_values_by_column": {
+    "age_years": 0,
+    "systolic_bp_mmhg": 0,
+    "diastolic_bp_mmhg": 0,
+    "blood_sugar_mg_dl": 0,
+    "body_temp_c": 0,
+    "heart_rate_bpm": 0,
+    "risk_level": 0
+  },
+  "numeric_summary": {
+    "age_years": {
+      "count": 381.0,
+      "mean": 29.238845144356954,
+      "std": 13.753015467608273,
+      "min": 10.0,
+      "25%": 19.0,
+      "50%": 25.0,
+      "75%": 35.0,
+      "max": 70.0
+    },
+    "systolic_bp_mmhg": {
+      "count": 381.0,
+      "mean": 110.68241469816273,
+      "std": 18.525840571772466,
+      "min": 70.0,
+      "25%": 90.0,
+      "50%": 120.0,
+      "75%": 120.0,
+      "max": 160.0
+    },
+    "diastolic_bp_mmhg": {
+      "count": 381.0,
+      "mean": 75.11548556430446,
+      "std": 13.94282673854105,
+      "min": 49.0,
+      "25%": 65.0,
+      "50%": 75.0,
+      "75%": 85.0,
+      "max": 100.0
+    },
+    "blood_sugar_mg_dl": {
+      "count": 381.0,
+      "mean": 150.8170631863517,
+      "std": 51.3273888085531,
+      "min": 108.1092,
+      "25%": 124.32558,
+      "50%": 135.1365,
+      "75%": 142.34378,
+      "max": 342.3458
+    },
+    "body_temp_c": {
+      "count": 381.0,
+      "mean": 37.0764071157772,
+      "std": 0.7935295517371077,
+      "min": 36.66666666666667,
+      "25%": 36.66666666666667,
+      "50%": 36.66666666666667,
+      "75%": 36.66666666666667,
+      "max": 39.44444444444444
+    },
+    "heart_rate_bpm": {
+      "count": 381.0,
+      "mean": 73.77165354330708,
+      "std": 8.265835497342392,
+      "min": 7.0,
+      "25%": 70.0,
+      "50%": 76.0,
+      "75%": 80.0,
+      "max": 90.0
+    }
+  },
+  "note": "EDA describes the prepared UCI benchmark; it does not establish clinical validity."
+}

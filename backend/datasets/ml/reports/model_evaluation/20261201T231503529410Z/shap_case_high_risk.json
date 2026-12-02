@@ -1,0 +1,19 @@
+{
+  "test_position": 1,
+  "actual_class": "high",
+  "predicted_class": "high",
+  "predicted_probabilities": {
+    "high": 0.735755524237667,
+    "low": 0.10048709029066176,
+    "medium": 0.16375738547167126
+  },
+  "features": {
+    "age_years": 36.0,
+    "systolic_bp_mmhg": 140.0,
+    "diastolic_bp_mmhg": 100.0,
+    "blood_sugar_mg_dl": 122.52376,
+    "body_temp_c": 38.88888888888889,
+    "heart_rate_bpm": 76.0
+  },
+  "explanation_target_class": "high"
+}
