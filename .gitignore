@@ -1,0 +1,33 @@
+# Ambiente e segredos
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+
+# Dados pesados e artefatos intermediários do pipeline de ingestão
+data/*.pdf
+data/normalized/
+data/diagnostico/
+data/blocks/
+data/cache/
+data/index/
+data/review/
+
+# Logs e sistema
+*.log
+.DS_Store
