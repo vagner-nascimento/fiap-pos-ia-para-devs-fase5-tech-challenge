@@ -132,3 +132,34 @@ def test_retrieve_returns_fallback_when_below_threshold():
     assert result.fallback_message == NO_ORIENTATION_MESSAGE
     assert format_citations([]) == NO_ORIENTATION_MESSAGE
     assert audit_repo.records[0].fallback_triggered is True
+
+
+def test_retrieve_rejects_out_of_domain_when_chroma_distances_exceed_limit():
+    class _FarChromaCollection:
+        def query(self, **kwargs):
+            return {"ids": [["C1"]], "distances": [[0.57]]}
+
+    chunks = _sample_chunks()
+    bm25 = InMemoryBm25Index()
+    bm25.build(chunks)
+    audit_repo = _FakeAuditRepo()
+
+    service = RagService(
+        settings=RagSettings(
+            retrieval_top_k=5,
+            retrieval_min_score=0.015,
+            chroma_max_distance=0.45,
+        ),
+        embedding_provider=_FakeEmbedder(),
+        chroma_collection=_FarChromaCollection(),
+        bm25_index=bm25,
+        chunk_repo=_FakeChunkRepo(chunks),
+        manifest_repo=_FakeManifestRepo(),
+        audit_repo=audit_repo,
+        reranker=OptionalReranker(""),
+    )
+
+    result = service.retrieve("sulfato firewall kubernetes")
+    assert result.found is False
+    assert result.fallback_message == NO_ORIENTATION_MESSAGE
+    assert audit_repo.records[0].fallback_triggered is True

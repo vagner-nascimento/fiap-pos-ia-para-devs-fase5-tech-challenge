@@ -1,5 +1,7 @@
 import csv
 import html
+import json
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,6 +16,10 @@ DOSAGE_KEYWORD_RE = re.compile(
     re.IGNORECASE,
 )
 NUMBER_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)?")
+MERMAID_PREFIX_RE = re.compile(
+    r"^\s*(?:```mermaid\b|(?:flowchart|graph|sequenceDiagram|stateDiagram(?:-v2)?)\b)",
+    re.IGNORECASE,
+)
 
 
 def is_dosage_table(block: BlockRecord) -> bool:
@@ -140,8 +146,15 @@ def export_review_package(
     cards_html: list[str] = []
     for block, item in selected:
         img_rel = block.image_path or (block.image_paths[0] if block.image_paths else "")
+        if img_rel and images_root is not None:
+            img_href = os.path.relpath(
+                (images_root / img_rel).resolve(),
+                review_dir.resolve(),
+            ).replace(os.sep, "/")
+        else:
+            img_href = img_rel
         img_tag = (
-            f'<img src="{html.escape(str((images_root / img_rel) if images_root else img_rel))}" '
+            f'<img src="{html.escape(img_href)}" '
             f'alt="{html.escape(block.block_id)}" style="max-width:100%;border:1px solid #ccc;">'
             if img_rel
             else "<em>Sem imagem associada (tabela nativa)</em>"
@@ -179,6 +192,79 @@ def export_review_package(
     return html_path, csv_path
 
 
+def _strip_mermaid_fences(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    return cleaned
+
+
+def _looks_like_mermaid(text: str) -> bool:
+    return bool(MERMAID_PREFIX_RE.match(text))
+
+
+def _apply_block_correction(
+    block: BlockRecord,
+    corrected: str | None,
+    corrections_dir: Path,
+) -> str | None:
+    """Aplica correção inline do CSV ou de arquivo em `corrections/<block_id>.{json,mmd,md}`."""
+    json_file = corrections_dir / f"{block.block_id}.json"
+    if json_file.exists():
+        raw_json = json_file.read_text(encoding="utf-8").strip()
+        payload = json.loads(raw_json)
+        for field in (
+            "flow_mermaid",
+            "flow_steps",
+            "description",
+            "text",
+            "table_markdown",
+            "caption",
+            "source_note",
+        ):
+            if field in payload and payload[field] is not None:
+                val = (
+                    _strip_mermaid_fences(str(payload[field]))
+                    if field == "flow_mermaid"
+                    else payload[field]
+                )
+                setattr(block, field, val)
+        return raw_json
+
+    mmd_file = corrections_dir / f"{block.block_id}.mmd"
+    if mmd_file.exists():
+        mermaid_code = _strip_mermaid_fences(mmd_file.read_text(encoding="utf-8"))
+        block.flow_mermaid = mermaid_code
+        return mermaid_code
+
+    md_file = corrections_dir / f"{block.block_id}.md"
+    if md_file.exists():
+        md_text = md_file.read_text(encoding="utf-8").strip()
+        if block.type == "table":
+            block.table_markdown = md_text
+        else:
+            block.description = md_text
+            block.text = md_text
+        return md_text
+
+    if not corrected:
+        return None
+
+    if block.type == "table":
+        block.table_markdown = corrected
+    elif block.type == "figure" and _looks_like_mermaid(corrected):
+        block.flow_mermaid = _strip_mermaid_fences(corrected)
+    else:
+        block.description = corrected
+        block.text = corrected
+    return corrected
+
+
 def apply_review_decisions(
     blocks: list[BlockRecord],
     decisions_csv: Path,
@@ -193,6 +279,7 @@ def apply_review_decisions(
             for row in csv.DictReader(fh):
                 decisions[row["block_id"]] = row
 
+    corrections_dir = decisions_csv.parent / "corrections"
     reviewed_blocks: list[BlockRecord] = []
     mongo_items: list[RagReviewItemDocument] = []
     now = datetime.now(UTC)
@@ -215,16 +302,14 @@ def apply_review_decisions(
             reviewer = (row.get("reviewed_by") or "").strip() or None
             corrected = (row.get("corrected_content") or "").strip() or None
             notes = (row.get("notes") or "").strip() or None
+            applied_correction = corrected
 
             if status in ("approved", "corrected") and reviewer:
                 updated.reviewed = True
                 updated.reviewed_by = reviewer
-                if corrected:
-                    if updated.type == "table":
-                        updated.table_markdown = corrected
-                    else:
-                        updated.description = corrected
-                        updated.text = corrected
+                applied_correction = _apply_block_correction(
+                    updated, corrected, corrections_dir
+                )
             else:
                 updated.reviewed = False
                 updated.reviewed_by = reviewer
@@ -242,7 +327,7 @@ def apply_review_decisions(
                     status=status if status in ("pending", "approved", "corrected", "rejected") else "pending",
                     reviewed_by=reviewer,
                     reviewed_at=now if updated.reviewed is True else None,
-                    corrected_content=corrected,
+                    corrected_content=applied_correction,
                     notes=notes,
                 )
             )

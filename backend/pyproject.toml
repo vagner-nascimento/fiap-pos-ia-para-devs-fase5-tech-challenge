@@ -26,6 +26,7 @@ dependencies = [
 ingest = [
     "pymupdf>=1.25",
     "docling>=2.18",
+    "torchvision>=0.20",
     "langchain-text-splitters>=0.3",
     "pandas>=2.2",
     "numpy>=2.0",
@@ -44,6 +45,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

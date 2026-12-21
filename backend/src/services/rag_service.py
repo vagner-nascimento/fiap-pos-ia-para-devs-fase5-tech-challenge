@@ -116,12 +116,24 @@ class RagService:
         kwargs: dict[str, Any] = {
             "query_embeddings": [query_vec],
             "n_results": top_n,
+            "include": ["distances"],
         }
         if doc_filter:
             kwargs["where"] = {"doc": doc_filter}
         result = collection.query(**kwargs)
         ids_nested = result.get("ids") or []
-        return list(ids_nested[0]) if ids_nested else []
+        if not ids_nested:
+            return []
+        ids = list(ids_nested[0])
+        dists_nested = result.get("distances") or []
+        if dists_nested and len(dists_nested[0]) == len(ids):
+            max_dist = self.settings.chroma_max_distance
+            return [
+                cid
+                for cid, dist in zip(ids, dists_nested[0], strict=True)
+                if float(dist) <= max_dist
+            ]
+        return ids
 
     def _bm25_search(
         self,
@@ -159,10 +171,12 @@ class RagService:
 
         vector_ids: list[str] = []
         bm25_ids: list[str] = []
+        vector_ok = False
 
         if mode in ("hybrid_rrf", "vector_only"):
             try:
                 vector_ids = self._vector_search(query, top_n=candidate_n, doc_filter=doc_filter)
+                vector_ok = True
             except Exception as exc:
                 logger.warning("Busca vetorial indisponível (%s); prosseguindo com BM25.", exc)
 
@@ -173,6 +187,9 @@ class RagService:
             fused = [(cid, 1.0 / (self.settings.rrf_k + idx)) for idx, cid in enumerate(vector_ids, start=1)]
         elif mode == "bm25_only":
             fused = [(cid, 1.0 / (self.settings.rrf_k + idx)) for idx, cid in enumerate(bm25_ids, start=1)]
+        elif vector_ok and not vector_ids:
+            # Nenhum trecho passou no corte semântico (consulta fora do domínio)
+            fused = []
         else:
             fused = reciprocal_rank_fusion(vector_ids, bm25_ids, rrf_k=self.settings.rrf_k)
 

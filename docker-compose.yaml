@@ -1,6 +1,7 @@
 services:
   frontend:
     container_name: fiap-pos-ia-frontend
+    restart: unless-stopped
     build:
       context: ./frontend
     ports:
@@ -11,6 +12,7 @@ services:
 
   backend:
     container_name: fiap-pos-ia-backend
+    restart: unless-stopped
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -30,8 +32,10 @@ services:
       RERANKER_MODEL: ${RERANKER_MODEL:-}
       RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-6}
       RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.015}
+      CHROMA_MAX_DISTANCE: ${CHROMA_MAX_DISTANCE:-0.45}
     volumes:
       - ./data:/app/data:ro
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       mongodb:
         condition: service_healthy
@@ -93,9 +97,9 @@ services:
       RAG_IMAGES_DIR: /app/data/diagnostico
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
-      LLM_MODEL: ${LLM_MODEL:-gemini-2.5-flash}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash}
       VLM_PROVIDER: ${VLM_PROVIDER:-gemini}
-      VLM_MODEL: ${VLM_MODEL:-gemini-2.5-flash}
+      VLM_MODEL: ${VLM_MODEL:-gemini-3.5-flash}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
@@ -104,6 +108,7 @@ services:
       VLM_MAX_RPM: ${VLM_MAX_RPM:-10}
     volumes:
       - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       mongodb:
         condition: service_healthy
@@ -113,3 +118,4 @@ services:
 volumes:
   mongodb_data:
   chromadb_data:
+  hf_cache:

@@ -50,6 +50,12 @@ class RagSettings(BaseSettings):
         ge=0.0,
         description="Limiar mínimo de score (RRF/reranker) para considerar um trecho relevante.",
     )
+    chroma_max_distance: float = Field(
+        default=0.45,
+        ge=0.0,
+        le=2.0,
+        description="Distância cosseno máxima aceita no ChromaDB (calibrada na F8 para filtrar consultas fora do domínio).",
+    )
     rrf_k: int = Field(
         default=60,
         ge=1,
@@ -57,9 +63,9 @@ class RagSettings(BaseSettings):
     )
 
     llm_provider: str = Field(default="gemini", description="Provedor padrão de LLM texto.")
-    llm_model: str = Field(default="gemini-2.5-flash", description="Modelo padrão de LLM texto.")
+    llm_model: str = Field(default="gemini-3.5-flash", description="Modelo padrão de LLM texto.")
     vlm_provider: str = Field(default="gemini", description="Provedor padrão de VLM (visão).")
-    vlm_model: str = Field(default="gemini-2.5-flash", description="Modelo padrão de VLM.")
+    vlm_model: str = Field(default="gemini-3.5-flash", description="Modelo padrão de VLM.")
 
     google_api_key: str = Field(default="", description="Chave da API Google AI Studio (Gemini).")
     groq_api_key: str = Field(default="", description="Chave da API Groq.")

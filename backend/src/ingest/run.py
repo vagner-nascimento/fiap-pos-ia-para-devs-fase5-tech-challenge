@@ -13,7 +13,7 @@ from ingest.normalize import normalize_pdf_orientation, save_rotation_map
 from ingest.parse_docling import parse_pdf_with_docling, read_blocks_jsonl, write_blocks_jsonl
 from ingest.review import apply_review_decisions, export_review_package
 from ingest.tables import merge_multipage_tables
-from ingest.vlm import VlmProcessor
+from ingest.vlm import ImagePrefilterConfig, VlmProcessor
 from observability.logger import configure_logger
 
 logger = logging.getLogger(__name__)
@@ -35,6 +35,18 @@ def main() -> None:
     parser.add_argument("--from", dest="stage_from", choices=STAGES, default="f0")
     parser.add_argument("--to", dest="stage_to", choices=STAGES, default="f6")
     parser.add_argument("--keep-cross-page-duplicates", action="store_true", default=True)
+    parser.add_argument(
+        "--vlm-dry-run",
+        action="store_true",
+        default=False,
+        help="Executa apenas o pré-filtro local na F3 (sem chamar API de VLM) e gera galeria HTML.",
+    )
+    parser.add_argument(
+        "--no-vlm-ocr-filter",
+        action="store_true",
+        default=False,
+        help="Desabilita a pré-checagem de texto via RapidOCR na triagem pré-VLM.",
+    )
     args = parser.parse_args()
 
     cfg = get_rag_settings()
@@ -116,15 +128,19 @@ def main() -> None:
     if "f3" in stages:
         processor = VlmProcessor(settings=cfg)
         kept = read_blocks_jsonl(kept_blocks_path)
-        out_blocks = []
-        for blk in kept:
-            if blk.type == "figure" and (blk.image_path or blk.image_paths):
-                processed = processor.process_figure_block(blk, cfg.rag_images_dir)
-                if processed is not None:
-                    out_blocks.append(processed)
-            else:
-                out_blocks.append(blk)
-        write_blocks_jsonl(out_blocks, vlm_blocks_path)
+        prefilter_cfg = ImagePrefilterConfig(enable_ocr_check=not args.no_vlm_ocr_filter)
+        out_blocks, _ = processor.process_figure_blocks(
+            blocks=kept,
+            images_root=cfg.rag_images_dir,
+            dry_run=args.vlm_dry_run,
+            prefilter_config=prefilter_cfg,
+            image_report_csv=diag_dir / "image_report.csv",
+            triage_out_dir=review_dir,
+        )
+        if args.vlm_dry_run:
+            logger.info("Modo --vlm-dry-run concluído: nenhuma chamada de API VLM foi executada.")
+        else:
+            write_blocks_jsonl(out_blocks, vlm_blocks_path)
 
     if "f4-export" in stages:
         source = vlm_blocks_path if vlm_blocks_path.exists() else kept_blocks_path
