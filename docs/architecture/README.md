@@ -41,8 +41,10 @@ flowchart TD
     F0 --> F1[F1: Normalização de orientação\ningest/normalize.py]
     F1 --> F2[F2: Parsing Docling OCR off\ningest/parse_docling.py]
     F2 --> F2B[F2b: União de tabelas multipágina\n+ validadores ingest/tables.py]
-    F2B --> F2C[F2c: Filtro de blocos\nscripts/filtro_blocos.py]
-    F2C --> F3[F3: VLM em imagens\ningest/vlm.py + cache SHA-256]
+    F2B --> F2C[F2c: Filtro de blocos\nscripts/filtro_blocos.py + filter_adapter.py]
+    F2C --> F3A[F3 pré-filtro local custo $0\nLaplaciano + RapidOCR + hash + image_report]
+    F3A -->|--vlm-dry-run| TRIAGE[data/review/vlm_triage_gallery.html]
+    F3A --> F3[F3: VLM em imagens aprovadas\ningest/vlm.py + cache SHA-256]
     F3 --> F4[F4: Revisão manual HTML/CSV\n+ gate IN-13 ingest/review.py]
     F4 -->|rag_review_items| MDB[(MongoDB)]
     F4 --> F5[F5: Chunking tipado\ningest/chunk.py]
@@ -70,7 +72,7 @@ sequenceDiagram
         Svc->>Chroma: query(embedding(query), n=k*3)
         Svc->>BM25: search(query, n=k*3)
     end
-    Svc->>Svc: RRF (k=60) + reranker opcional + limiar RETRIEVAL_MIN_SCORE
+    Svc->>Svc: RRF (k=60) + corte CHROMA_MAX_DISTANCE=0.45 + limiar RETRIEVAL_MIN_SCORE
     Svc->>Mongo: find(rag_chunks por chunk_id)
     Svc->>Mongo: insert_one(rag_audit_logs)
     Svc-->>Router: RetrieveResult (hits + citações literais ou fallback)
@@ -91,8 +93,12 @@ sequenceDiagram
 
 ---
 
-## 5. Documentos Relacionados
+## 5. Estado do Índice Publicado e Documentos Relacionados
 
+- **Manifesto ativo:** `idx_20261221_130939_0461953f` (**1.950 chunks**: `1.670` texto, `232` tabelas, `48` figuras/fluxogramas; `BAAI/bge-m3`).
+- **Parâmetros calibrados na F8:** `RETRIEVAL_TOP_K=6`, `RETRIEVAL_MIN_SCORE=0.015`, `CHROMA_MAX_DISTANCE=0.45`.
+- [Relatório de Diagnóstico e Ingestão (F0–F6)](../diagnostico.md)
+- [Relatório de Avaliação do RAG (F8)](../eval_rag.md)
 - [PRD — Ingestão de PDFs e RAG Multimodal](../prd/PRD_ingestao_pdf_rag.md)
 - [Plano de Implementação](../prd/PLANO_IMPLEMENTACAO_ingestao_pdf_rag.md)
 - [Índice de ADRs](../adr/README.md)

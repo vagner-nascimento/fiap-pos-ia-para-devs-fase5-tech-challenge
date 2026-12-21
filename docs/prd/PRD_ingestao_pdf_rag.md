@@ -11,7 +11,7 @@
 
 1. Leia as seções 1 a 5 antes de escrever código. A seção 5 registra decisões já tomadas: **não as reabra** sem pedir confirmação.
 2. Execute as fases da seção 12 **na ordem** (P0, F0 a F8), uma por vez, seguindo o detalhamento técnico do [PLANO_IMPLEMENTACAO_ingestao_pdf_rag.md](PLANO_IMPLEMENTACAO_ingestao_pdf_rag.md). Cada fase tem entregáveis e critérios de aceite verificáveis.
-3. Os scripts `diagnostico_pdf.py` e `filtro_blocos.py` **já existem e foram testados** (seção 4); o grupo os adicionará em `backend/scripts/` antes do início da execução. Integre-os, não os reescreva. Mudanças neles exigem manter os testes passando. As dependências do antigo `requirements.txt` devem ser migradas para `backend/pyproject.toml` + `backend/uv.lock` usando `uv` (com extras `ingest` e `dev`).
+3. Os scripts `diagnostico_pdf.py` e `filtro_blocos.py` **já existem e foram testados** em `backend/scripts/` (seção 4). Integre-os, não os reescreva. Mudanças neles exigem manter os testes passando. As dependências do antigo `requirements.txt` foram consolidadas em `backend/pyproject.toml` + `backend/uv.lock` usando `uv` (com extras `ingest` e `dev`).
 4. Antes de declarar uma fase concluída, rode os testes dela. Não declare sucesso sem evidência (saída de teste, relatório).
 5. Quando uma informação estiver em "Perguntas em aberto" (seção 14), **pergunte** ao usuário em vez de supor.
 6. Convenções do projeto: Python 3.13, gerenciador `uv`, FastAPI com separação em camadas em `backend/src/` (`rest/routers → services → infra/rag + infra/database/repositories`, `PYTHONPATH=/app/src`), tipagem com type hints, contratos HTTP e configurações em Pydantic v2 / `pydantic-settings`, `pytest`, `ruff`. Sem chaves no código (variáveis de ambiente). Sementes fixas onde houver aleatoriedade. Testes automatizados **não** podem chamar rede/LLM (use fixtures e mocks).
@@ -85,7 +85,7 @@ Os 3 PDFs-alvo (localizados em `data/` na raiz do repositório, fora do versiona
 
 ## 4. Ativos existentes (já testados — integrar, não reescrever)
 
-> **Pré-requisito de execução:** o grupo adicionará `diagnostico_pdf.py` e `filtro_blocos.py` em `backend/scripts/` antes de executar a Fase F0. O antigo `requirements.txt` será incorporado e consolidado em `backend/pyproject.toml` + `backend/uv.lock`.
+> **Ativos integrados em `backend/scripts/`:** `diagnostico_pdf.py` e `filtro_blocos.py` já estão presentes no repositório e são integrados pelo orquestrador `src.ingest.run` e por `src.ingest.filter_adapter`. O antigo `requirements.txt` está consolidado em `backend/pyproject.toml` + `backend/uv.lock`.
 
 ### 4.1 `backend/scripts/diagnostico_pdf.py` (PyMuPDF)
 
@@ -235,8 +235,8 @@ Em substituição ao `requirements.txt` avulso da versão 0.1, o projeto adota `
     ├── pyproject.toml                    # dependências padrão, extra [ingest] e grupo [dev]
     ├── uv.lock                           # lockfile reproduzível
     ├── scripts/
-    │   ├── diagnostico_pdf.py            # ativo existente (adicionado pelo grupo)
-    │   └── filtro_blocos.py              # ativo existente (adicionado pelo grupo)
+    │   ├── diagnostico_pdf.py            # ativo existente integrado na F0
+    │   └── filtro_blocos.py              # ativo existente integrado na F2c via filter_adapter.py
     ├── prompts/                          # prompts versionados (vlm_classify_v1.md, vlm_table_v1.md, vlm_flowchart_v1.md)
     ├── eval/
     │   ├── questions.yaml                # 15–20 perguntas cobrindo os 3 PDFs
@@ -433,9 +433,9 @@ CHROMA_COLLECTION=guardia_protocolos
 
 # LLM / VLM (ingestão e geração)
 LLM_PROVIDER=gemini                          # gemini | groq | openai_compat
-LLM_MODEL=gemini-2.5-flash
+LLM_MODEL=gemini-3.5-flash
 VLM_PROVIDER=gemini                          # gemini | openai_compat
-VLM_MODEL=gemini-2.5-flash
+VLM_MODEL=gemini-3.5-flash
 GOOGLE_API_KEY=
 GROQ_API_KEY=
 OPENAI_API_KEY=

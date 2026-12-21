@@ -32,7 +32,7 @@ Toda a aplicação e seus bancos de dados executam em containers Docker orquestr
    - `data/atencao_pre_natal_baixo_risco.pdf` (`MS_PRENATAL_BAIXO_RISCO_2013`)
    - `data/manual_gestacao_alto_risco.pdf` (`MS_ALTO_RISCO_2022`)
    - `data/Caderneta brasileira da gestante.pdf` (`MS_CADERNETA_GESTANTE`)
-2. **Scripts existentes (a adicionar pelo grupo antes da Fase F0):**
+2. **Scripts existentes (já adicionados ao repositório):**
    - `backend/scripts/diagnostico_pdf.py`
    - `backend/scripts/filtro_blocos.py`
 3. **Variáveis de ambiente:** configurar `.env` na raiz (e/ou `backend/.env` para execução local fora do Compose) com `GOOGLE_API_KEY` (e chaves de fallback opcionais como `GROQ_API_KEY` / `OPENAI_API_KEY`), sem versionar segredos.
@@ -190,7 +190,7 @@ Toda a aplicação e seus bancos de dados executam em containers Docker orquestr
    - **Proteção contra falso positivo:** tabelas separadas por título/parágrafo clínico substancial ou mudança de `section_path` **não** devem ser unidas mesmo que possuam cabeçalhos semelhantes.
    - Implementa validadores de integridade: consistência do número de colunas por linha e checagem de continuidade numérica quando a 1ª coluna é sequência inteira (ex.: semanas gestacionais 6→42).
 3. **F2c (`backend/src/ingest/filter_adapter.py`):**
-   - Invoca `backend/scripts/filtro_blocos.py` mantendo seu contrato (`blocks_kept.jsonl` e `blocks_dropped.jsonl` com `drop_reason`), expondo flag configurável para a regra de duplicados (`--keep-cross-page-duplicates` ou equivalente, para não perder citações legítimas em páginas diferentes).
+   - Invoca `backend/scripts/filtro_blocos.py` via `--out <dir_temporario>`, lê `blocks_kept.jsonl` e `blocks_dropped.jsonl`, reanexa os campos completos de `BlockRecord` e aplica `keep_cross_page_duplicates` para restaurar citações repetidas em páginas diferentes sem modificar o script original.
 
 **Testes automatizados (sem rede):**
 - `backend/tests/ingest/test_tables.py`:
@@ -215,15 +215,16 @@ Toda a aplicação e seus bancos de dados executam em containers Docker orquestr
    - `vlm_table_v1.md`: transcreve tabela-imagem para Markdown fiel (sem interpretar, arredondar ou completar células).
    - `vlm_flowchart_v1.md`: converte fluxograma em `flow_mermaid` + `flow_steps` (lista `"se X → então Y"`) + `description`.
 2. Criar `backend/src/ingest/vlm.py`:
-   - Filtra imagens candidatas (`FIGURAS_CANDIDATAS_n` e figuras extraídas pelo Docling/PyMuPDF).
-   - **Chamada 1:** classifica + detecta rotação. Se `decorativa`, descarta para auditoria. Se `orientation_deg != 0`, rotaciona o recorte de imagem antes da Chamada 2 e salva o recorte girado em `data/diagnostico/...` para exibição correta na UI.
+   - **Pré-filtro local custo zero (`ImagePrefilterConfig` / `prefilter_figure_blocks`):** descarta antes da API imagens com `kind` decorativo/texto sobreposto em `image_report.csv`, hashes repetidos (>2x), tiras finas (`min_side_px=120`, `max_aspect_ratio=5.0`), borrões (`min_laplacian_var=50.0`) e imagens sem texto via RapidOCR (`min_ocr_chars=15`, desabilitável via `--no-vlm-ocr-filter`). Suporta `--vlm-dry-run` (e CLI avulsa `python -m src.ingest.vlm --triage-dir ...`) gerando `data/review/vlm_triage_report.json` e `data/review/vlm_triage_gallery.html` com caminhos relativos.
+   - **Chamada 1:** classifica + detecta rotação nas imagens aprovadas pelo pré-filtro. Se `decorativa`, descarta para auditoria. Se `orientation_deg != 0`, rotaciona o recorte de imagem antes da Chamada 2 e salva o recorte girado em `data/diagnostico/...` para exibição correta na UI.
    - **Chamada 2:** executa transcrição/conversão com `temperature=0`.
    - **Cache determinístico** em `data/cache/vlm/` indexado por SHA-256 `(bytes_imagem + versao_prompt + provider + model)`.
    - **Resiliência:** rate limiter respeitando `VLM_MAX_RPM` + backoff exponencial + failover configurável (`LLM_FALLBACK_PROVIDERS`).
    - Emite `blocks_vlm.jsonl` com `extraction_method="vlm"`, `reviewed=False`.
 
 **Testes automatizados (sem rede):**
-- `backend/tests/ingest/test_vlm.py`: mock do cliente LLM/VLM validando:
+- `backend/tests/ingest/test_vlm.py`: mock do cliente LLM/VLM e OCR validando:
+  - Pré-filtro local rejeita tiras, borrões, logos repetidos, texto sobreposto e imagens sem texto, mantendo zero chamadas VLM em `dry_run=True` e gerando galeria HTML/JSON.
   - Cache hit evita segunda chamada ao provedor para mesma imagem+prompt+modelo.
   - Validação estrita de schema JSON na Chamada 1.
   - Rotação aplicada ao recorte quando `orientation_deg == 90`.
