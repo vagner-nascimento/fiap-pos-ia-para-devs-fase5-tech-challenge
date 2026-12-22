@@ -598,7 +598,7 @@ class VlmProcessor:
             try:
                 cached = json.loads(cand_file.read_text(encoding="utf-8"))
                 if response_model is not None:
-                    response_model(**cached)
+                    cached = response_model(**cached).model_dump()
                 if cand_model != primary_model:
                     logger.info(
                         "Cache reaproveitado de %s/%s para %s/%s (%s).",
@@ -626,7 +626,7 @@ class VlmProcessor:
                     )
                     parsed = json.loads(_strip_markdown_fences(raw))
                     if response_model is not None:
-                        response_model(**parsed)
+                        parsed = response_model(**parsed).model_dump()
                     cache_file.write_text(json.dumps(parsed, ensure_ascii=False, indent=2), encoding="utf-8")
                     return parsed
                 except Exception as exc:

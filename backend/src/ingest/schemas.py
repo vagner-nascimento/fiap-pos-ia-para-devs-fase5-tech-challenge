@@ -1,6 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from ingest.mermaid import sanitize_flow_mermaid
 
 BlockType = Literal[
     "text",
@@ -99,3 +101,8 @@ class VlmFlowchartResult(BaseModel):
     flow_steps: list[str] = Field(default_factory=list)
     description: str
     confidence: float = Field(default=0.9, ge=0.0, le=1.0)
+
+    @field_validator("flow_mermaid")
+    @classmethod
+    def _validate_and_sanitize_flow_mermaid(cls, value: str) -> str:
+        return sanitize_flow_mermaid(value)

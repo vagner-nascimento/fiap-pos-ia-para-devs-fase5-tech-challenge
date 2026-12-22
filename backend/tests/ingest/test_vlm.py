@@ -2,10 +2,13 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
 from PIL import Image, ImageDraw
+from pydantic import ValidationError
 
 from infra.rag.config import RagSettings
-from ingest.schemas import BlockRecord
+from ingest.mermaid import sanitize_flow_mermaid
+from ingest.schemas import BlockRecord, VlmFlowchartResult
 from ingest.vlm import (
     GEMINI_CLASSIFY_SCHEMA,
     HttpVlmCaller,
@@ -380,3 +383,151 @@ def test_vlm_reuses_valid_cache_from_gemini_3_5_flash_when_running_lite(tmp_path
     assert reused_out is not None
     assert reused_out.flow_mermaid == first_out.flow_mermaid
     assert lite_caller.calls == []
+
+
+def test_sanitize_flow_mermaid_quotes_labels_handles_multiline_and_is_idempotent():
+    raw = (
+        "```mermaid\n"
+        "flowchart TD\n"
+        "    A[Hb entre 8,0 e 10,9 g/dL] --> B[VCM < 80 fL (microcítica)]\n"
+        "    B --> C3[>15 anos (50-69 kg)]\n"
+        "    B --> C1[IgG (-) e IgM (-)]\n"
+        "    C1 --> D{Dosagem de Hb:\n"
+        "primeira consulta}\n"
+        "    D -->|Hb > 8 e <\n"
+        "11mg/dl| G[Anemia]\n"
+        "    G --> E[- Tranquilização\\n- Seguimento]\n"
+        "    E --> F[Paciente \"grave\" (UTI)]\n"
+        "    C --> C1a[A / B] --> C2a[Tratar]\n"
+        "```"
+    )
+    sanitized = sanitize_flow_mermaid(raw)
+    assert sanitized == (
+        "flowchart TD\n"
+        '    A["Hb entre 8,0 e 10,9 g/dL"] --> B["VCM < 80 fL (microcítica)"]\n'
+        '    B --> C3[">15 anos (50-69 kg)"]\n'
+        '    B --> C1["IgG (-) e IgM (-)"]\n'
+        '    C1 --> D{"Dosagem de Hb:<br/>primeira consulta"}\n'
+        '    D -->|"Hb > 8 e < 11mg/dl"| G["Anemia"]\n'
+        '    G --> E["- Tranquilização<br/>- Seguimento"]\n'
+        '    E --> F["Paciente \'grave\' (UTI)"]\n'
+        '    C --> C1a["A / B"] --> C2a["Tratar"]'
+    )
+    # Deve ser idempotente
+    assert sanitize_flow_mermaid(sanitized) == sanitized
+
+
+@pytest.mark.parametrize(
+    "invalid_mermaid",
+    [
+        "",
+        "   ",
+        "texto sem cabecalho\nA[x] --> B[y]",
+        "flowchart TD",
+        "flowchart TD\n    A[Sem fechamento",
+        "flowchart TD\n    A{Sem fechamento",
+        "flowchart TD\n    A -->|sem fechamento B[y]",
+    ],
+)
+def test_vlm_flowchart_result_rejects_invalid_mermaid(invalid_mermaid: str):
+    with pytest.raises(ValidationError):
+        VlmFlowchartResult(
+            caption="Teste",
+            flow_mermaid=invalid_mermaid,
+            flow_steps=["Se X -> então Y"],
+            description="Descrição de teste.",
+            confidence=0.9,
+        )
+
+
+def test_vlm_retries_on_invalid_mermaid_and_caches_sanitized_output(tmp_path: Path):
+    images_root = tmp_path / "diagnostico"
+    images_root.mkdir(parents=True)
+    img_path = images_root / "retry_flow.png"
+    _make_sharp_table_image(img_path, size=(280, 180))
+
+    class _RetryFlowCaller:
+        def __init__(self) -> None:
+            self.flow_attempts = 0
+
+        def generate_json(
+            self,
+            provider: str,
+            model: str,
+            prompt_text: str,
+            image_bytes: bytes,
+            mime_type: str = "image/png",
+            response_schema: dict[str, Any] | None = None,
+        ) -> str:
+            if "orientation_deg" in prompt_text:
+                return json.dumps(
+                    {
+                        "category": "fluxograma",
+                        "orientation_deg": 0,
+                        "confidence": 0.95,
+                        "reason": "Fluxograma",
+                    }
+                )
+            self.flow_attempts += 1
+            if self.flow_attempts == 1:
+                return json.dumps(
+                    {
+                        "caption": "Fluxograma inválido",
+                        "flow_mermaid": "texto sem flowchart",
+                        "flow_steps": ["Se X -> então Y"],
+                        "description": "Tentativa inválida.",
+                        "confidence": 0.8,
+                    }
+                )
+            return json.dumps(
+                {
+                    "caption": "Fluxograma válido",
+                    "flow_mermaid": "flowchart TD\n    A[Hb < 8 g/dL (grave)] -->|Sim| B[Encaminhar]",
+                    "flow_steps": ["Se Hb < 8 g/dL -> então encaminhar"],
+                    "description": "Tentativa válida sem aspas.",
+                    "confidence": 0.93,
+                }
+            )
+
+    cache_dir = tmp_path / "cache"
+    caller = _RetryFlowCaller()
+    processor = VlmProcessor(
+        settings=RagSettings(
+            rag_data_dir=tmp_path,
+            rag_images_dir=images_root,
+            vlm_provider="gemini",
+            vlm_model="gemini-3.5-flash",
+            llm_fallback_providers="",
+        ),
+        caller=caller,
+        cache_dir=cache_dir,
+        rate_limiter=RateLimiter(max_rpm=6000, sleep_fn=lambda _: None),
+    )
+    blk = BlockRecord(
+        doc="MS_ALTO_RISCO_2022",
+        block_id="fig_retry",
+        page=10,
+        type="figure",
+        image_path="retry_flow.png",
+    )
+
+    out = processor.process_figure_block(blk, images_root)
+    assert out is not None
+    assert caller.flow_attempts == 2
+    expected_mermaid = 'flowchart TD\n    A["Hb < 8 g/dL (grave)"] -->|"Sim"| B["Encaminhar"]'
+    assert out.flow_mermaid == expected_mermaid
+
+    cached_payloads = [json.loads(p.read_text(encoding="utf-8")) for p in cache_dir.glob("*.json")]
+    flowchart_cached = [p for p in cached_payloads if "flow_mermaid" in p]
+    assert len(flowchart_cached) == 1
+    assert flowchart_cached[0]["flow_mermaid"] == expected_mermaid
+
+
+def test_flowchart_prompt_contains_mermaid_guardrails():
+    prompt_path = Path(__file__).resolve().parents[2] / "prompts" / "vlm_flowchart_v1.md"
+    content = prompt_path.read_text(encoding="utf-8")
+    assert 'ID["texto"]' in content
+    assert 'ID{"texto"}' in content
+    assert '-->|"condição"|' in content
+    assert "<br/>" in content
+    assert "flowchart TD" in content
