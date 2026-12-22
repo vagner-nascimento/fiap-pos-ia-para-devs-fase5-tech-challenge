@@ -79,6 +79,26 @@ sequenceDiagram
     Router-->>Caller: 200 RetrieveResponse
 ```
 
+### Como interpretar o campo `score` (RRF)
+
+No modo padrão (`RERANKER_MODEL=""`), o `score` retornado por `POST /api/rag/retrieve` **não** é uma porcentagem `0–1`, mas a soma de **Reciprocal Rank Fusion (RRF)** com `k = 60` (`RRF_K`):
+
+```text
+score = 1 / (60 + rank_Chroma) + 1 / (60 + rank_BM25)
+```
+
+Cada parcela só entra na soma se o trecho aparecer na lista daquele motor (`rank` começa em `1`). Antes da fusão, o ChromaDB descarta qualquer candidato com distância cosseno acima de `CHROMA_MAX_DISTANCE=0.45`.
+
+| Faixa de `score` | Significado |
+| --- | --- |
+| `0.03279` (`2/61`) | **Teto teórico** — 1º lugar simultâneo no ChromaDB e no BM25. |
+| `~0.025 – 0.032` | **Consenso forte** — trecho bem ranqueado nos **dois** motores (semântico + lexical), ex.: `0.03101`. |
+| `~0.017 – 0.024` | **Consenso moderado** — aparece nos dois motores, em posições mais baixas em um ou ambos. |
+| `0.015 – 0.01639` (`1/61`) | **Motor único no topo** — recuperado por apenas 1 motor (teto isolado `1/61 ≈ 0.01639`; passa no corte padrão até cerca da 6ª posição). |
+| `< 0.015` | **Descartado** pelo limiar padrão `RETRIEVAL_MIN_SCORE=0.015` (ou quando nenhum trecho passa em `CHROMA_MAX_DISTANCE=0.45`, acionando o fallback `"não encontrei orientação na base"`). |
+
+> **Nota:** caso `RERANKER_MODEL` (CrossEncoder) seja habilitado, o `score` passa a refletir a pontuação do reranker e `RETRIEVAL_MIN_SCORE` precisa ser recalibrado.
+
 ---
 
 ## 4. Organização em Camadas do Backend (`backend/src/`)

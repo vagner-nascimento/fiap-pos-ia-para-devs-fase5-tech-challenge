@@ -54,6 +54,24 @@ backend/
 
 A documentação OpenAPI fica disponível em `/docs` e `/openapi.json` (`http://localhost:3000/docs`).
 
+### Interpretação do campo `score` em `/api/rag/retrieve`
+
+No modo padrão (`RERANKER_MODEL=""`), o campo `score` **não** é uma porcentagem `0–1`: é a pontuação **RRF (Reciprocal Rank Fusion)** com `k = 60` (`RRF_K`):
+
+`score = 1 / (60 + rank_Chroma) + 1 / (60 + rank_BM25)`
+
+O ChromaDB aplica antes da fusão o corte semântico `CHROMA_MAX_DISTANCE=0.45`; em seguida, o serviço aplica `RETRIEVAL_MIN_SCORE=0.015`.
+
+| Faixa de `score` | Interpretação |
+| --- | --- |
+| `0.03279` (`2/61`) | Teto teórico: 1º lugar no ChromaDB e no BM25. |
+| `~0.025 – 0.032` | Consenso forte entre busca semântica e lexical (ex.: `0.03101`). |
+| `~0.017 – 0.024` | Consenso moderado entre os dois motores. |
+| `0.015 – 0.01639` (`1/61`) | Apenas 1 motor no topo (teto isolado `~0.01639`; passa até ~6ª posição). |
+| `< 0.015` | Descartado pelo limiar padrão (ou por `CHROMA_MAX_DISTANCE=0.45`, retornando `"não encontrei orientação na base"`). |
+
+Veja mais detalhes na [documentação de arquitetura](../docs/architecture/README.md#como-interpretar-o-campo-score-rrf).
+
 ## Configuração e variáveis de ambiente
 
 Para execução local fora do Docker, copie `backend/.env.example` para `backend/.env` (ou `.env.example` para `.env` na raiz quando rodar com Docker Compose):
@@ -73,6 +91,8 @@ Para execução local fora do Docker, copie `backend/.env.example` para `backend
 | `RAG_IMAGES_DIR` | Diretório base servido por `/api/rag/images/*` | `../data/diagnostico` / `/app/data/diagnostico` |
 | `RETRIEVAL_TOP_K` | Quantidade padrão de trechos retornados | `6` |
 | `RETRIEVAL_MIN_SCORE` | Limiar mínimo de relevância RRF/reranker | `0.015` |
+| `CHROMA_MAX_DISTANCE` | Distância cosseno máxima aceita no ChromaDB (corte semântico pré-fusão) | `0.45` |
+| `RRF_K` | Constante `k` da fórmula Reciprocal Rank Fusion | `60` |
 | `VLM_PROVIDER` / `VLM_MODEL` | Provedor/modelo de visão para F3 | `gemini` / `gemini-3.5-flash` |
 | `GOOGLE_API_KEY` | Chave Google AI Studio (necessária apenas para F3 real) | `""` |
 | `LLM_FALLBACK_PROVIDERS` | Cadeia de failover | `groq,openrouter` |
