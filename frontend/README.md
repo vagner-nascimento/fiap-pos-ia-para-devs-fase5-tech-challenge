@@ -1,6 +1,6 @@
-# Frontend — FIAP POS IA
+# Frontend — Guardiã AI (FIAP POS IA)
 
-Aplicação web de monitoramento construída com React 19 e Vite. A tela atual consulta o health check do backend e exibe o estado da API e do MongoDB, o horário da última consulta, a resposta recebida e o estado de carregamento/erro.
+Aplicação web de monitoramento construída com React 19 e Vite. A tela atual consulta o health check do backend e exibe o estado da API e das conexões com os bancos (MongoDB e ChromaDB), o horário da última consulta, a resposta recebida e o estado de carregamento/erro.
 
 ## Estrutura e pacotes
 
@@ -25,7 +25,9 @@ O frontend não declara rotas de navegação próprias. A tela atual acessa o ba
 
 | Método | Caminho | Uso |
 | --- | --- | --- |
-| `GET` | `/api/health` | Obtém o status da API e do MongoDB para a tela de monitoramento. |
+| `GET` | `/api/health` | Obtém o status da API, do MongoDB (`database`) e do ChromaDB (`vector_store`). |
+
+Endpoints RAG já disponíveis no backend via proxy `/api` (para evolução da interface clínica): `POST /api/rag/retrieve`, `GET /api/rag/manifest` e `GET /api/rag/images/{image_path}`.
 
 Em desenvolvimento, o Vite encaminha `/api` para `http://localhost:3000`. No container, o Nginx encaminha `/api/` para `http://backend:3000` pela rede do Docker Compose; as demais requisições servem o bundle React e usam fallback para `index.html`.
 
@@ -61,10 +63,10 @@ npm run preview  # serve localmente o bundle gerado
 
 ## Executar o frontend em Docker
 
-O modo integrado recomendado é iniciar os serviços a partir da raiz do repositório:
+O modo integrado recomendado é iniciar os serviços a partir da raiz do repositório (com `docker compose` ou `docker-compose`, ou via `sh start_app.sh`):
 
 ```sh
-docker compose -f docker-compose.yaml up -d --build frontend backend mongodb
+docker compose -f docker-compose.yaml up -d --build frontend backend mongodb chromadb
 ```
 
 O container frontend constrói os arquivos estáticos com Node/Vite e os serve com Nginx. O host publica a porta `8080`, que encaminha para a porta `80` do Nginx. Acesse http://localhost:8080. O Nginx usa o nome de serviço `backend` para encaminhar `/api`.
