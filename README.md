@@ -63,5 +63,6 @@ Para instruções de desenvolvimento, pacotes, rotas, variáveis de ambiente e e
 
 - [README do backend](backend/README.md)
 - [README do frontend](frontend/README.md)
+- [Documentação dos datasets](backend/datasets/REAME.md)
 
 Ao executar frontend e backend fora do Compose, deixe o MongoDB acessível ao backend. Se não houver um MongoDB local instalado, pode iniciar apenas o banco pelo Compose com `docker compose -f docker-compose.yaml up -d mongodb`.
