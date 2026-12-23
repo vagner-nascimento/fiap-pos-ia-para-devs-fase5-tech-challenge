@@ -62,6 +62,7 @@ def test_dosage_detection_and_gate_in13(tmp_path: Path):
         review_dir=tmp_path / "review",
     )
     assert html_path.exists()
+    assert (tmp_path / "review" / "corrections").is_dir()
     with csv_path.open("r", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     # Apenas tabela de dosagem e bloco VLM entram na fila de revisão manual

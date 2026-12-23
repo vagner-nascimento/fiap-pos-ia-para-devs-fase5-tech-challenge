@@ -103,6 +103,7 @@ def export_review_package(
 ) -> tuple[Path, Path]:
     """Gera pacote de revisão visual (`review_package.html`) e planilha (`review_decisions.csv`)."""
     review_dir.mkdir(parents=True, exist_ok=True)
+    (review_dir / "corrections").mkdir(parents=True, exist_ok=True)
     selected = build_review_items(blocks, native_text_by_page=native_text_by_page)
 
     csv_path = review_dir / "review_decisions.csv"

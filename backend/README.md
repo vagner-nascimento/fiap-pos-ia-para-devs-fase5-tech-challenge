@@ -26,7 +26,7 @@ backend/
     │   │   ├── mongodb_client.py      # cliente, conexão e acesso a collections MongoDB
     │   │   └── repositories/          # rag_chunk, rag_manifest, rag_review e rag_audit
     │   └── rag/                       # config (RagSettings), chroma_client, bm25_index, embeddings, reranker
-    ├── ingest/                        # pipeline F1–F6 (catalog, normalize, parse_docling, tables, filter_adapter, vlm, review, chunk, build_index, run)
+    ├── ingest/                        # pipeline F1–F6 (catalog, normalize, parse_docling, tables, filter_adapter, mermaid, vlm, review, chunk, build_index, run)
     ├── mappers/rag_mapper.py          # conversões entre documentos MongoDB, domínio e REST
     ├── models/
     │   ├── database/rag.py            # modelos das collections rag_chunks, rag_manifests, rag_review_items, rag_audit_logs
@@ -93,7 +93,7 @@ Para execução local fora do Docker, copie `backend/.env.example` para `backend
 | `RETRIEVAL_MIN_SCORE` | Limiar mínimo de relevância RRF/reranker | `0.015` |
 | `CHROMA_MAX_DISTANCE` | Distância cosseno máxima aceita no ChromaDB (corte semântico pré-fusão) | `0.45` |
 | `RRF_K` | Constante `k` da fórmula Reciprocal Rank Fusion | `60` |
-| `VLM_PROVIDER` / `VLM_MODEL` | Provedor/modelo de visão para F3 | `gemini` / `gemini-3.5-flash` |
+| `VLM_PROVIDER` / `VLM_MODEL` | Provedor/modelo de visão para F3 | `gemini` / `gemini-3.5-flash-lite` |
 | `GOOGLE_API_KEY` | Chave Google AI Studio (necessária apenas para F3 real) | `""` |
 | `LLM_FALLBACK_PROVIDERS` | Cadeia de failover | `groq,openrouter` |
 | `VLM_MAX_RPM` | Limite de requisições por minuto ao VLM | `10` |
@@ -139,10 +139,14 @@ docker compose -f docker-compose.yaml --profile ingest run --rm ingest \
   uv run --no-sync python -m src.ingest.run --from f3 --to f3 --vlm-dry-run
 
 # 4) VLM real + geração do pacote de revisão (F3–F4 export)
+# Confira se surgiu data/review/vlm_failures.json; reexecutar o comando reaproveita o cache.
 docker compose -f docker-compose.yaml --profile ingest run --rm ingest \
   uv run --no-sync python -m src.ingest.run --from f3 --to f4-export
 
-# 5) Após preencher data/review/review_decisions.csv: aplicar revisão, chunkar e indexar (F4-apply–F6)
+# 5) Após preencher data/review/review_decisions.csv (status=approved|corrected e reviewed_by):
+#    - No Linux, se precisar ajustar permissão: sudo chown -R "$USER:$USER" data/review
+#    - Correções em arquivo: data/review/corrections/<block_id>.{json,mmd,md} (criada no f4-export)
+#    - Aplicar revisão, chunkar e indexar (F4-apply–F6)
 docker compose -f docker-compose.yaml --profile ingest run --rm ingest \
   uv run --no-sync python -m src.ingest.run --from f4-apply --to f6
 ```

@@ -40,6 +40,8 @@ O backend monta suas rotas sob `/api` (documentação OpenAPI em `http://localho
 cp .env.example .env
 ```
 
+> **Dica de cota (Gemini API):** `VLM_MODEL` já vem configurado por padrão como `gemini-3.5-flash-lite`, compatível com a cota gratuita diária (RPD) do Google AI Studio (`gemini-3.5-flash` possui limite bem mais restrito em contas gratuitas).
+
 ### 2. Subir os containers da aplicação (`frontend`, `backend`, `mongodb`, `chromadb`)
 
 Na raiz do repositório:
@@ -61,7 +63,7 @@ curl -s http://localhost:3000/api/health
 
 ### 3. Construir a imagem de ingestão (`--profile ingest`)
 
-Sempre que houver alterações em `backend/src/ingest/` ou `backend/scripts/`, reconstrua a imagem de ingestão (CPU-only):
+Sempre que houver alterações em `backend/src/ingest/`, `backend/scripts/` ou `backend/prompts/`, reconstrua a imagem de ingestão (CPU-only):
 
 ```sh
 docker compose -f docker-compose.yaml --profile ingest build ingest
@@ -95,8 +97,22 @@ Os comandos abaixo rodam dentro do container `ingest`, persistindo artefatos int
      uv run --no-sync python -m src.ingest.run --from f3 --to f4-export
    ```
 
+   Ao final, verifique se foi gerado `data/review/vlm_failures.json`. Se alguma imagem tiver falhado isoladamente (ex.: limite de taxa ou erro transitório), reexecute o mesmo comando acima — o cache em `data/cache/vlm/` reaproveita as imagens já concluídas e tenta apenas as pendentes.
+
 4. **Revisão manual obrigatória (Gate IN-13):**
    Abra `data/review/review_package.html` no navegador, confira imagens × transcrições e preencha `status` (`approved` ou `corrected`) e `reviewed_by` em `data/review/review_decisions.csv`.
+
+   - **Permissões no Linux:** como o container `ingest` executa como `root`, se houver erro de permissão ao editar `data/review/review_decisions.csv` ou salvar arquivos em `data/review/corrections/`, ajuste a posse dos arquivos gerados:
+
+     ```sh
+     sudo chown -R "$USER:$USER" data/review
+     ```
+
+   - **Pasta `data/review/corrections/`:** é criada automaticamente pelo `f4-export` (caso não exista, crie com `mkdir -p data/review/corrections`). O prompt do VLM e o sanitizador (`backend/src/ingest/mermaid.py`) já aplicam aspas duplas e `<br/>` automaticamente nos fluxogramas, reduzindo ajustes manuais. Quando algum item precisar de correção (`status=corrected` **e** `reviewed_by` preenchido), o estágio `f4-apply` aplica a correção nesta ordem de precedência:
+     1. `data/review/corrections/<block_id>.json` — campos opcionais: `flow_mermaid`, `flow_steps`, `description`, `text`, `table_markdown`, `caption`, `source_note`;
+     2. `data/review/corrections/<block_id>.mmd` — código Mermaid puro (ou com cercas ```` ```mermaid ````), substituindo `flow_mermaid`;
+     3. `data/review/corrections/<block_id>.md` — Markdown de tabela (`table_markdown`) ou descrição (`description`/`text`);
+     4. Coluna `corrected_content` diretamente no `data/review/review_decisions.csv`.
 
 5. **Aplicar revisão, gerar chunks e indexar no ChromaDB + MongoDB (F4-apply → F6):**
 

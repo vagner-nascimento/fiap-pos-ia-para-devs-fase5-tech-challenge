@@ -65,7 +65,7 @@ class RagSettings(BaseSettings):
     llm_provider: str = Field(default="gemini", description="Provedor padrão de LLM texto.")
     llm_model: str = Field(default="gemini-3.5-flash", description="Modelo padrão de LLM texto.")
     vlm_provider: str = Field(default="gemini", description="Provedor padrão de VLM (visão).")
-    vlm_model: str = Field(default="gemini-3.5-flash", description="Modelo padrão de VLM.")
+    vlm_model: str = Field(default="gemini-3.5-flash-lite", description="Modelo padrão de VLM.")
 
     google_api_key: str = Field(default="", description="Chave da API Google AI Studio (Gemini).")
     groq_api_key: str = Field(default="", description="Chave da API Groq.")
