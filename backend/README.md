@@ -164,3 +164,31 @@ uv run --no-sync python -m src.ingest.vlm \
 # Avaliação Recall@1/3/5 (com índice populado)
 uv run --no-sync python eval/run_eval.py --out ../docs/eval_rag.md
 ```
+
+## Profiling inicial dos datasets de ML
+
+Para gerar um inventário das fontes CSV sem alterá-las nem mesclá-las, instale o extra de ML e execute a partir do diretório `backend`:
+
+```sh
+uv sync --extra ml --extra dev
+uv run --extra ml python scripts/ml/00_profile_sources.py
+```
+
+O script grava contagens de classes, colunas, valores ausentes, duplicatas e alertas, além de gráficos exploratórios em `datasets/ml/reports/eda/`. O perfil preserva os rótulos originais; ele não confirma que as classes e unidades de fontes diferentes sejam compatíveis para treinamento.
+
+Para preparar o benchmark inicial somente com o CSV da UCI, execute:
+
+```sh
+uv run --extra ml python scripts/ml/01_build_uci_benchmark.py
+```
+
+O script converte as unidades documentadas para °C e mg/dL, colapsa repetições idênticas e separa registros cujas mesmas features aparecem com rótulos conflitantes. O manifesto e os arquivos de auditoria ficam em `datasets/ml/processed/uci_benchmark/`; os dados brutos não são alterados.
+
+Para gerar gráficos do benchmark preparado e comparar Random Forest com XGBoost:
+
+```sh
+uv run --extra ml python scripts/ml/02_generate_eda.py
+uv run --extra ml python scripts/ml/03_train_compare_models.py --n-iter 30 --cv-folds 5
+```
+
+Os gráficos e relatórios da comparação, incluindo explicações SHAP globais e de um caso de alto risco, são gravados em `datasets/ml/reports/model_evaluation/<run_id>/`. O pipeline selecionado por validação cruzada e seus metadados ficam em `artifacts/ml/maternal-risk/<run_id>/`. O artefato atual é exploratório e não deve ser carregado por uma service de produção ou usado em decisões clínicas.

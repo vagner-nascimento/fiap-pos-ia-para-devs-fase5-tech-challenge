@@ -152,3 +152,4 @@ Para remover também os volumes persistidos (`mongodb_data` e `chromadb_data`), 
 - [PRD Principal e Jornada do Usuário](docs/Guardiã%20AI%20–%20PRD%20e%20Jornada%20do%20Usuário.md)
 - [README do backend](backend/README.md)
 - [README do frontend](frontend/README.md)
+- [Documentação dos datasets](backend/datasets/REAME.md)

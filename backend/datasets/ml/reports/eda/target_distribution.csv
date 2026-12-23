@@ -1,0 +1,15 @@
+source_file,target_column,label,count,fraction
+CIDRS Maternal Health Risk Dataset A Three-Tier.csv,RiskLevel,Mid Risk,503,0.6271820448877805
+CIDRS Maternal Health Risk Dataset A Three-Tier.csv,RiskLevel,High Risk,175,0.21820448877805487
+CIDRS Maternal Health Risk Dataset A Three-Tier.csv,RiskLevel,Low Risk,124,0.1546134663341646
+Dataset related  to maternal health pregnancy.csv,Risk Level,Low,694,0.5957081545064378
+Dataset related  to maternal health pregnancy.csv,Risk Level,High,471,0.40429184549356223
+Maternal Health Risk Assessment Dataset.csv,Risk Level,Low,713,0.591701244813278
+Maternal Health Risk Assessment Dataset.csv,Risk Level,High,474,0.3933609958506224
+Maternal Health Risk Assessment Dataset.csv,Risk Level,<missing>,18,0.014937759336099586
+Maternal Health Risk Data Set.csv,RiskLevel,low risk,406,0.40039447731755423
+Maternal Health Risk Data Set.csv,RiskLevel,mid risk,336,0.33136094674556216
+Maternal Health Risk Data Set.csv,RiskLevel,high risk,272,0.2682445759368836
+Mathernal_Risk.csv,Status,high risk,2059,0.3373750614451909
+Mathernal_Risk.csv,Status,mid risk,2043,0.33475339996722925
+Mathernal_Risk.csv,Status,low risk,2001,0.3278715385875799
