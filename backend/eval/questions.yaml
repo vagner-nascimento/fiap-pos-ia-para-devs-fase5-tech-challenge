@@ -1,0 +1,138 @@
+# Conjunto de avaliação de recuperação RAG (Seção 11.2 do PRD)
+# Observação: `expected_chunk_ids` e `expected_pages` devem ser preenchidos/confirmados
+# após a execução real das fases F0–F6 sobre os 3 PDFs em data/.
+
+questions:
+  # --- Texto corrido (3 documentos) ---
+  - id: Q01
+    category: texto_corrido
+    query: "Quais são os sinais de alerta na gestação que exigem atendimento imediato?"
+    expect_found: true
+    expected_doc: MS_CADERNETA_GESTANTE
+    expected_keywords: ["sinais de alerta", "dor de cabeça", "visão"]
+
+  - id: Q02
+    category: texto_corrido
+    query: "Qual a periodicidade recomendada das consultas de pré-natal de risco habitual?"
+    expect_found: true
+    expected_doc: MS_PRENATAL_BAIXO_RISCO_2013
+    expected_keywords: ["mensal", "quinzenal", "semanal"]
+
+  - id: Q03
+    category: texto_corrido
+    query: "Critérios diagnósticos de pré-eclâmpsia grave e sinais de iminência de eclâmpsia"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["pré-eclâmpsia", "cefaleia", "escotomas", "epigastralgia"]
+
+  - id: Q04
+    category: texto_corrido
+    query: "Conduta inicial para hipertensão arterial crônica na gestação"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["hipertensão", "pressão"]
+
+  # --- Tabela nativa (incluindo Tabela 1 de IMC multipágina 6-32 e 33-42) ---
+  - id: Q05
+    category: tabela_nativa
+    query: "Qual a faixa de IMC adequado na 28ª semana gestacional segundo a Tabela 1?"
+    expect_found: true
+    expected_doc: MS_PRENATAL_BAIXO_RISCO_2013
+    expected_pages: [75, 76]
+    expected_keywords: ["28", "IMC"]
+
+  - id: Q06
+    category: tabela_nativa
+    query: "Avaliação do estado nutricional e faixa de IMC adequado na 38ª semana gestacional"
+    expect_found: true
+    expected_doc: MS_PRENATAL_BAIXO_RISCO_2013
+    expected_pages: [75, 76]
+    expected_keywords: ["38", "IMC"]
+
+  - id: Q07
+    category: tabela_nativa
+    query: "Ganho de peso gestacional recomendado de acordo com o IMC pré-gestacional"
+    expect_found: true
+    expected_doc: MS_PRENATAL_BAIXO_RISCO_2013
+    expected_keywords: ["ganho de peso", "baixo peso", "sobrepeso"]
+
+  # --- Tabela em imagem (transcrita por VLM) ---
+  - id: Q08
+    category: tabela_imagem
+    query: "Classificação dos estágios ou critérios laboratoriais de síndrome HELLP"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["HELLP", "plaquetas"]
+
+  - id: Q09
+    category: tabela_imagem
+    query: "Valores de referência para rastreamento de diabetes mellitus gestacional TOTG 75g"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["jejum", "TOTG", "mg/dL"]
+
+  # --- Fluxogramas (decisão que só existe na figura) ---
+  - id: Q10
+    category: fluxograma
+    query: "Fluxograma de atendimento para gestante com pressão arterial >= 140/90 mmHg"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["140", "90", "proteinúria"]
+
+  - id: Q11
+    category: fluxograma
+    query: "Fluxograma de encaminhamento de sangramento vaginal na segunda metade da gestação"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["sangramento", "encaminhamento"]
+
+  # --- Tabelas de dosagem ---
+  - id: Q12
+    category: tabela_dosagem
+    query: "Dose de ataque e manutenção do sulfato de magnésio na prevenção de eclâmpsia"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["sulfato de magnésio", "g/h"]
+
+  - id: Q13
+    category: tabela_dosagem
+    query: "Esquema posológico de hidralazina ou nifedipina na crise hipertensiva gestacional"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["mg", "nifedipina", "hidralazina"]
+
+  - id: Q14
+    category: tabela_dosagem
+    query: "Suplementação de sulfato ferroso e ácido fólico no pré-natal de baixo risco"
+    expect_found: true
+    expected_doc: MS_PRENATAL_BAIXO_RISCO_2013
+    expected_keywords: ["sulfato ferroso", "ácido fólico", "mg"]
+
+  # --- Sinônimos e termos exatos ---
+  - id: Q15
+    category: sinonimos_termos_exatos
+    query: "Gestante com visão turva, escotomas e PA 160x110 mmHg: qual classificação?"
+    expect_found: true
+    expected_doc: MS_ALTO_RISCO_2022
+    expected_keywords: ["160", "110", "pré-eclâmpsia"]
+
+  # --- Perguntas sem resposta na base (esperado: não encontrado) ---
+  - id: Q16
+    category: sem_resposta
+    query: "Qual o protocolo de quimioterapia adjuvante para adenocarcinoma pulmonar estágio III?"
+    expect_found: false
+
+  - id: Q17
+    category: sem_resposta
+    query: "Dosagem de insulina para felinos diabéticos em clínica veterinária"
+    expect_found: false
+
+  - id: Q18
+    category: sem_resposta
+    query: "Configuração de firewall iptables para cluster Kubernetes em produção"
+    expect_found: false
+
+  - id: Q19
+    category: sem_resposta
+    query: "Tabela de calibragem de pneus para ambulâncias do SAMU"
+    expect_found: false

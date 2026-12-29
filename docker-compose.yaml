@@ -1,6 +1,7 @@
 services:
   frontend:
     container_name: fiap-pos-ia-frontend
+    restart: unless-stopped
     build:
       context: ./frontend
     ports:
@@ -11,17 +12,34 @@ services:
 
   backend:
     container_name: fiap-pos-ia-backend
+    restart: unless-stopped
     build:
       context: ./backend
+      dockerfile: Dockerfile
     ports:
       - "3000:3000"
     environment:
-      MONGO_DB_USER: fiap-pos-ia-user
-      MONGO_DB_PASSWORD: fiap-pos-ia-password
-      MONGO_DB_NAME: fiap-pos-ia-db
+      MONGO_DB_USER: ${MONGO_DB_USER:-fiap-pos-ia-user}
+      MONGO_DB_PASSWORD: ${MONGO_DB_PASSWORD:-fiap-pos-ia-password}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-fiap-pos-ia-db}
       MONGO_DB_SERVER: mongodb://mongodb:27017
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-guardia_protocolos}
+      RAG_DATA_DIR: /app/data
+      RAG_IMAGES_DIR: /app/data/diagnostico
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      RERANKER_MODEL: ${RERANKER_MODEL:-}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-6}
+      RETRIEVAL_MIN_SCORE: ${RETRIEVAL_MIN_SCORE:-0.015}
+      CHROMA_MAX_DISTANCE: ${CHROMA_MAX_DISTANCE:-0.45}
+    volumes:
+      - ./data:/app/data:ro
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       mongodb:
+        condition: service_healthy
+      chromadb:
         condition: service_healthy
 
   mongodb:
@@ -31,9 +49,9 @@ services:
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: fiap-pos-ia-user
-      MONGO_INITDB_ROOT_PASSWORD: fiap-pos-ia-password
-      MONGO_INITDB_DATABASE: fiap-pos-ia-db
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_DB_USER:-fiap-pos-ia-user}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_DB_PASSWORD:-fiap-pos-ia-password}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-fiap-pos-ia-db}
     volumes:
       - mongodb_data:/data/db
     healthcheck:
@@ -43,5 +61,61 @@ services:
       retries: 10
       start_period: 20s
 
+  chromadb:
+    image: chromadb/chroma:latest
+    restart: unless-stopped
+    container_name: fiap-pos-ia-chromadb
+    ports:
+      - "8000:8000"
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chromadb_data:/data
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /api/v2/heartbeat HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q 'nanosecond heartbeat' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  ingest:
+    profiles: ["ingest"]
+    container_name: fiap-pos-ia-ingest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.ingest
+    environment:
+      MONGO_DB_USER: ${MONGO_DB_USER:-fiap-pos-ia-user}
+      MONGO_DB_PASSWORD: ${MONGO_DB_PASSWORD:-fiap-pos-ia-password}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-fiap-pos-ia-db}
+      MONGO_DB_SERVER: mongodb://mongodb:27017
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-guardia_protocolos}
+      RAG_DATA_DIR: /app/data
+      RAG_IMAGES_DIR: /app/data/diagnostico
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-m3}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash}
+      VLM_PROVIDER: ${VLM_PROVIDER:-gemini}
+      VLM_MODEL: ${VLM_MODEL:-gemini-3.5-flash-lite}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      LLM_FALLBACK_PROVIDERS: ${LLM_FALLBACK_PROVIDERS:-groq,openrouter}
+      VLM_MAX_RPM: ${VLM_MAX_RPM:-10}
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      chromadb:
+        condition: service_healthy
+
 volumes:
   mongodb_data:
+  chromadb_data:
+  hf_cache:

@@ -1,14 +1,12 @@
 import logging
 import os
-from typing import Optional
 
 from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.errors import PyMongoError
 
-
 logger = logging.getLogger(__name__)
-_client: Optional[MongoClient] = None
+_client: MongoClient | None = None
 
 
 def create_client() -> MongoClient:

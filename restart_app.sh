@@ -1,2 +1,5 @@
-docker compose -f docker-compose.yaml down
-docker compose -f docker-compose.yaml up -d --build
+#!/bin/sh
+set -e
+
+sh stop_app.sh
+sh start_app.sh
