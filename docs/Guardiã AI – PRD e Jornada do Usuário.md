@@ -1,6 +1,13 @@
 # Guardiã AI – PRD e Jornada do Usuário
 
-Triagem de risco materno com apoio de IA · Tech Challenge Fase 5 · Versão 0.1 (rascunho para o grupo)
+Triagem de risco materno com apoio de IA · Tech Challenge Fase 5 · Versão 0.2 (alinhada à arquitetura adotada)
+
+> **Documentos relacionados:**
+> - [Arquitetura e Topologia](architecture/README.md)
+> - [ADRs consolidados](adr/README.md)
+> - [PRD de Ingestão de PDFs e RAG Multimodal](prd/PRD_ingestao_pdf_rag.md)
+> - [Relatório Técnico Exploratório de ML](reports/relatorio-tecnico-implementacao-ml.md)
+> - [Avaliação do RAG (Fase F8)](eval_rag.md)
 
 ## 1. Visão geral
 
@@ -50,7 +57,7 @@ A meta de recall é uma hipótese a validar no treinamento, não uma promessa. O
 - RAG sobre base de protocolos oficiais, com citação de documento e trecho.
 - Orquestração com LangGraph (ou LangChain).
 - Registro de auditoria de cada análise.
-- Interface em Streamlit, Dockerfile, README, relatório técnico em PDF e vídeo.
+- Interface web em React 19 (Vite + Nginx) integrada a API FastAPI (Python 3.13 + `uv`), MongoDB 7 e ChromaDB via Docker Compose, README, relatório técnico em PDF e vídeo.
 
 ### Fora do escopo
 
@@ -106,10 +113,10 @@ Precisa de rastreabilidade e garantia de que a IA respeita limites éticos e reg
 - **Dados:** apenas dados públicos, anonimizados ou sintéticos. Nenhum dado pessoal real no repositório ou nos logs.
 - **Transparência:** toda saída da IA identifica que é gerada por IA e que exige validação humana.
 - **Prudência da LLM:** o prompt e uma verificação de saída impedem linguagem de diagnóstico ou prescrição. Com informação insuficiente, a resposta recomenda avaliação profissional.
-- **Reprodutibilidade:** sementes fixas, versões de dependências e modelo registradas, execução via Docker.
+- **Reprodutibilidade:** sementes fixas, versões de dependências gerenciadas via `uv` (`pyproject.toml` + `uv.lock`) e modelo registradas, execução containerizada via Docker Compose (`docker-compose.yaml`).
 - **Desempenho:** análise completa em poucos segundos em máquina comum (alvo: abaixo de 15 s).
 - **Custo e portabilidade:** a LLM deve ser configurável por variável de ambiente (provedor e modelo), sem chaves no código.
-- **Auditabilidade:** logs em formato estruturado (JSONL ou SQLite), imutáveis na aplicação.
+- **Auditabilidade:** logs em formato estruturado no MongoDB 7 (collections `rag_audit_logs` e `triage_assessments`), imutáveis na aplicação.
 - **Viés e limitações:** documentar que o dataset é pequeno, vem de uma população específica (Bangladesh) e não representa o cenário brasileiro.
 - **Transcrição de áudio:** português do Brasil, com alvo de até 10 s para um relato de 1 minuto; serviço configurável por variável de ambiente (nuvem ou modelo local, como Whisper) e digitação como plano B se a transcrição falhar.
 - **Privacidade do áudio:** o áudio é processado em memória e descartado após a transcrição; nenhuma gravação vai para o repositório ou para os logs. Na demonstração, usar apenas a voz do próprio grupo lendo relatos sintéticos.
@@ -155,6 +162,10 @@ Precisa de rastreabilidade e garantia de que a IA respeita limites éticos e reg
 - SHAP individual (por que esta gestante foi classificada assim) e global (variáveis mais influentes).
 - Tradução dos valores SHAP em frases curtas para a LLM usar na explicação.
 
+### Estado atual (v0.2)
+
+O benchmark exploratório UCI (`381` registros não ambíguos + `215` em quarentena por rótulos conflitantes), a comparação Random Forest vs. XGBoost (`ADR-0007` a `ADR-0010`) e o cálculo SHAP offline estão concluídos e documentados em [relatorio-tecnico-implementacao-ml.md](reports/relatorio-tecnico-implementacao-ml.md). Restam a validação documental final das unidades, a decisão sobre inclusão da Regressão Logística e a integração de inferência online (`MlService`, issue `#9`).
+
 ## 9. LLM e RAG
 
 ### Papel da LLM
@@ -165,14 +176,13 @@ Precisa de rastreabilidade e garantia de que a IA respeita limites éticos e reg
 
 ### Base de conhecimento (RAG)
 
-Pequena, curada e versionada. Candidatos a validar quanto à versão vigente:
+Base curada, multimodal e versionada com os **3 documentos oficiais do Ministério da Saúde** (`ADR-0001` a `ADR-0006` e [PRD_ingestao_pdf_rag.md](prd/PRD_ingestao_pdf_rag.md)):
 
-- Manuais do Ministério da Saúde sobre pré-natal de baixo risco e gestação de alto risco.
-- Materiais do Ministério da Saúde e da Febrasgo sobre síndromes hipertensivas e pré-eclâmpsia.
-- Recomendações da OMS sobre cuidados pré-natais.
-- Cartilhas públicas sobre sinais de alerta na gestação.
+- `MS_PRENATAL_BAIXO_RISCO_2013` — *Atenção ao Pré-Natal de Baixo Risco* (Caderno de Atenção Básica nº 32, 2013).
+- `MS_ALTO_RISCO_2022` — *Manual de Gestação de Alto Risco* (2022).
+- `MS_CADERNETA_GESTANTE` — *Caderneta Brasileira da Gestante*.
 
-Implementação sugerida: divisão em trechos (chunks) com metadados de documento e página, embeddings, armazenamento em FAISS ou Chroma e recuperação dos trechos mais relevantes. A resposta lista os documentos e trechos usados.
+O índice ativo conta com `1.950` chunks (incluindo tabelas multipágina e fluxogramas transcritos via VLM e revisados manualmente pelo Gate IN-13). O armazenamento é containerizado em **ChromaDB** (embeddings `BAAI/bge-m3` em CPU) + **MongoDB 7** (`rag_chunks`, `rag_manifests`, `rag_review_items`, `rag_audit_logs`) + **BM25** em memória com fusão híbrida **RRF**, corte cosseno e citações literais com rótulo impresso de página e seção (`Recall@5 = 1,00` documentado em [eval_rag.md](eval_rag.md)).
 
 ### Guardrails
 
@@ -194,7 +204,7 @@ Antes do grafo, a interface grava o áudio do relato, transcreve em texto (speec
 6. **Registrar auditoria:** grava entradas, saídas e fontes.
 7. **Apresentar à profissional:** painel com resultado, explicação, fontes e campo de decisão final.
 
-Componentes: Streamlit (interface), scikit-learn e XGBoost (modelos), SHAP, LangGraph e LangChain, FAISS ou Chroma (RAG), SQLite ou JSONL (logs), Whisper (API ou modelo local) ou outro serviço de transcrição, componente de gravação de áudio do Streamlit, Docker.
+Componentes: React 19 + Vite + Nginx (interface web com gravação de áudio via MediaRecorder API), FastAPI + Python 3.13 + `uv` (backend em camadas), scikit-learn e XGBoost (modelos de ML), SHAP, LangGraph e LangChain (orquestração), ChromaDB + BM25 em memória + `BAAI/bge-m3` (RAG híbrido RRF), MongoDB 7 (chunks, manifestos, revisões e logs de auditoria), serviço de transcrição pt-BR configurável (API Whisper ou modelo local), Docker e Docker Compose (ver [docs/architecture/README.md](architecture/README.md) e [docs/adr/README.md](adr/README.md)).
 
 ## 11. Mapa de aderência ao edital
 
@@ -206,9 +216,9 @@ Componentes: Streamlit (interface), scikit-learn e XGBoost (modelos), SHAP, Lang
 | Integração com LLM | Resumo do relato, explicação e perguntas |
 | RAG com indicação da fonte | Base de protocolos oficiais com citação de documento e trecho |
 | LangChain ou LangGraph | Grafo linear de sete nós |
-| Registro das análises | Log de auditoria estruturado |
+| Registro das análises | Log de auditoria estruturado no MongoDB 7 (`rag_audit_logs` e `triage_assessments`) |
 | Decisão humana e limites da IA | Aviso fixo, guardrails e registro da decisão da profissional |
-| Interface e Dockerfile | Streamlit e Dockerfile |
+| Interface e Dockerfile | Interface web React 19 + Nginx, API FastAPI, Dockerfiles e Docker Compose |
 | Repositório, relatório PDF e vídeo | Entregáveis planejados no cronograma |
 | Áudio (evolução opcional da Fase 4) | Captura de áudio e transcrição do relato direto no formulário, sem análise de voz |
 
@@ -234,7 +244,7 @@ Componentes: Streamlit (interface), scikit-learn e XGBoost (modelos), SHAP, Lang
 | 2–3 | Treino, comparação e SHAP | Dados e ML |
 | 4 | Curadoria de documentos, chunking, embeddings e retriever | RAG e LLM |
 | 5 | Grafo LangGraph, prompts, guardrails e logs | RAG e LLM |
-| 6 | Interface Streamlit, captura e transcrição de áudio e Dockerfile | Interface e DevOps |
+| 6 | Interface React, captura e transcrição de áudio (STT) e Docker Compose E2E | Interface e DevOps |
 | 7 | Relatório técnico em PDF e README | Todos |
 | 8 | Roteiro, gravação do vídeo e revisão final | Todos |
 
@@ -246,18 +256,25 @@ Componentes: Streamlit (interface), scikit-learn e XGBoost (modelos), SHAP, Lang
 - Todas as análises geram registro de auditoria consultável.
 - A profissional grava o relato em áudio, o texto transcrito aparece no campo de relato do formulário e pode ser editado antes do envio.
 - O áudio não é guardado após a transcrição, e o log indica que o relato veio de áudio.
-- A aplicação sobe com um único comando Docker, seguindo o README.
+- A aplicação sobe com um único comando Docker, seguindo o README (`docker compose -f docker-compose.yaml up -d --build`).
 - O relatório técnico cobre problema, dados, preparação, modelos, métricas, LLM, RAG e limitações.
 - O vídeo de até 15 minutos mostra a jornada completa.
 
 ## 15. Perguntas em aberto
 
-- Qual provedor de LLM e de embeddings o grupo vai usar (custo, chave e limites)?
-- Qual serviço de transcrição será usado (Whisper local, API de nuvem ou outro), considerando custo, qualidade em português e privacidade?
-- Como será coletado e registrado o consentimento da gestante para gravar o relato?
-- Vamos incluir o módulo opcional de sinais de alerta de violência?
-- Qual será o piso de recall do alto risco que o grupo considera aceitável?
-- Quem cuida de cada frente (dados e ML, RAG e LLM, interface e Docker, relatório e vídeo)?
+### Decididas na v0.2
+
+- **Stack da aplicação e persistência:** React 19 + Vite + Nginx, FastAPI (Python 3.13 + `uv`), MongoDB 7, ChromaDB e Docker Compose (`ADR-0001`, `ADR-0003`, `ADR-0006`).
+- **Modelo de embeddings do RAG:** `BAAI/bge-m3` em CPU com recuperação híbrida RRF (`ADR-0005`, `eval_rag.md`).
+
+### Em aberto (rastreadas nas issues do repositório)
+
+- Provedor padrão de LLM em runtime e plano B para a demo (issue `#10`).
+- Serviço de transcrição STT em português do Brasil (nuvem vs. modelo local) e forma de coleta/registro do consentimento da gestante (issue `#11`).
+- Uso direto do Random Forest atual vs. nova iteração com Regressão Logística e piso oficial de recall do alto risco (issue `#9`).
+- Estratégia de bootstrap/distribuição do índice RAG no Docker (issue `#13`).
+- Inclusão ou descarte do módulo opcional de sinais de alerta de violência (issue `#14`).
+- Divisão de responsáveis pelas frentes e entregáveis finais (issues `#8` e `#15`).
 
 # Jornada do Usuário
 

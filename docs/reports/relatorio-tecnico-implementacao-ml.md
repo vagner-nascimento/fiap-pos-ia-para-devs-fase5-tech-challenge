@@ -35,7 +35,7 @@ uv run --extra ml python scripts/ml/02_generate_eda.py
 uv run --extra ml python scripts/ml/03_train_compare_models.py --n-iter 30 --cv-folds 5
 ```
 
-O código e as regras arquiteturais relacionados estão descritos no [README do backend](../../backend/README.md), no [plano de implementação](../plans/plano-unificacao-eda-e-treinamento-ml.md) e nos [ADRs](../adrs/README.md).
+O código e as regras arquiteturais relacionados estão descritos no [README do backend](../../backend/README.md), no [plano de implementação](../plans/plano-unificacao-eda-e-treinamento-ml.md) e nos [ADRs](../adr/README.md).
 
 ## 3. Profiling das fontes e decisão de escopo
 
