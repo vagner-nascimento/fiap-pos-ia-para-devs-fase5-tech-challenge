@@ -1,7 +1,8 @@
-# ADR-003: Protocolo de comparação de modelos
+# ADR-0009: Protocolo de comparação de modelos
 
 - **Status:** Aceita para experimentação exploratória
 - **Data:** 2026-12-01
+- **Referência anterior:** ADR-003 (frente Dados/ML)
 
 ## Contexto
 
@@ -37,4 +38,3 @@ Recall de alto risco foi definido como prioridade exploratória para reduzir fal
 - **Selecionar por accuracy:** rejeitada como critério único por poder mascarar desempenho fraco em classes minoritárias.
 - **Usar busca exaustiva ampla ou algoritmo genético desde o início:** rejeitada por custo e complexidade sem evidência de benefício neste estágio.
 - **Aplicar reamostragem automaticamente:** rejeitada; o baseline começa sem reamostragem. Pesos de classe e técnicas de reamostragem devem ser experimentos separados e restritos aos folds de treino.
-

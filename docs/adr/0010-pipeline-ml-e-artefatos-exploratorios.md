@@ -1,7 +1,8 @@
-# ADR-004: Pipeline de ML e artefatos exploratórios
+# ADR-0010: Pipeline de ML e artefatos exploratórios
 
 - **Status:** Aceita; integração com serviços de produção não aprovada
 - **Data:** 2026-12-01
+- **Referência anterior:** ADR-004 (frente Dados/ML)
 
 ## Contexto
 
@@ -33,4 +34,3 @@ A separação mantém a API leve e evita acoplar o ciclo de pesquisa ao ciclo de
 - **Adicionar dependências de ML às dependências base do backend:** rejeitada para não aumentar o runtime da API sem uma funcionalidade de inferência aprovada.
 - **Treinar durante a inicialização do servidor:** rejeitada por tornar a inicialização lenta, não determinística e acoplada à disponibilidade dos dados de pesquisa.
 - **Carregar imediatamente o modelo em uma service:** rejeitada enquanto unidades, conflitos de rótulos e validade do benchmark não forem revisados.
-

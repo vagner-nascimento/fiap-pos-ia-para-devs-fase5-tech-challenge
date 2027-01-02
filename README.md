@@ -149,6 +149,8 @@ Para remover também os volumes persistidos (`mongodb_data` e `chromadb_data`), 
 - [Registros de Decisão Arquitetural (ADRs)](docs/adr/README.md)
 - [PRD — Ingestão de PDFs e RAG Multimodal](docs/prd/PRD_ingestao_pdf_rag.md)
 - [Plano de Implementação do RAG](docs/prd/PLANO_IMPLEMENTACAO_ingestao_pdf_rag.md)
+- [Relatório Técnico Exploratório de ML](docs/reports/relatorio-tecnico-implementacao-ml.md)
+- [Plano de EDA e Treinamento de ML](docs/plans/plano-unificacao-eda-e-treinamento-ml.md)
 - [PRD Principal e Jornada do Usuário](docs/Guardiã%20AI%20–%20PRD%20e%20Jornada%20do%20Usuário.md)
 - [README do backend](backend/README.md)
 - [README do frontend](frontend/README.md)

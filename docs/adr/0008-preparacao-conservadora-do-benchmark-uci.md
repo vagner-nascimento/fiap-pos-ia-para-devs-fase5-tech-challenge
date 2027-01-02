@@ -1,7 +1,8 @@
-# ADR-002: Preparação conservadora do benchmark UCI
+# ADR-0008: Preparação conservadora do benchmark UCI
 
 - **Status:** Aceita; conversões de unidade pendentes de validação da fonte
 - **Data:** 2026-12-01
+- **Referência anterior:** ADR-002 (frente Dados/ML)
 
 ## Contexto
 
@@ -35,4 +36,3 @@ As regras preservam proveniência e tornam explícitas decisões que poderiam al
 - **Resolver rótulos conflitantes por maioria ou ordem de ocorrência:** rejeitada por ocultar a inconsistência sem evidência para desempate.
 - **Remover ou winsorizar outliers automaticamente:** rejeitada por não haver validação de domínio suficiente para justificar essa alteração.
 - **Excluir imediatamente as features com unidade não confirmada:** não adotada nesta execução exploratória para manter o esquema inicialmente pretendido; a limitação fica registrada e é um bloqueio para interpretar o artefato como validado.
-

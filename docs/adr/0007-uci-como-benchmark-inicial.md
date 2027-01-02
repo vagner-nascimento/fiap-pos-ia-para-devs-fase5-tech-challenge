@@ -1,7 +1,8 @@
-# ADR-001: UCI como benchmark inicial
+# ADR-0007: UCI como benchmark inicial
 
 - **Status:** Aceita para o benchmark exploratório
 - **Data:** 2026-12-01
+- **Referência anterior:** ADR-001 (frente Dados/ML)
 
 ## Contexto
 
@@ -26,4 +27,3 @@ Restringir o escopo permite estabelecer um fluxo de preparação e comparação 
 
 - **Concatenar imediatamente todos os CSVs:** rejeitada por não haver compatibilidade de variáveis e rótulos estabelecida.
 - **Unificar apenas por nomes de colunas parecidos:** rejeitada porque semelhança nominal não demonstra equivalência de medida, população ou unidade.
-
