@@ -8,6 +8,7 @@ Triagem de risco materno com apoio de IA · Tech Challenge Fase 5 · Versão 0.2
 > - [PRD de Ingestão de PDFs e RAG Multimodal](prd/PRD_ingestao_pdf_rag.md)
 > - [Relatório Técnico Exploratório de ML](reports/relatorio-tecnico-implementacao-ml.md)
 > - [Avaliação do RAG (Fase F8)](eval_rag.md)
+> - [Plano de Execução — Próximas Fases](plans/plano-execucao-proximas-fases.md)
 
 ## 1. Visão geral
 
@@ -274,7 +275,7 @@ Componentes: React 19 + Vite + Nginx (interface web com gravação de áudio via
 - Uso direto do Random Forest atual vs. nova iteração com Regressão Logística e piso oficial de recall do alto risco (issue `#9`).
 - Estratégia de bootstrap/distribuição do índice RAG no Docker (issue `#13`).
 - Inclusão ou descarte do módulo opcional de sinais de alerta de violência (issue `#14`).
-- Divisão de responsáveis pelas frentes e entregáveis finais (issues `#8` e `#15`).
+- Divisão de responsáveis pelas frentes e entregáveis finais (issue `#15`).
 
 # Jornada do Usuário
 
